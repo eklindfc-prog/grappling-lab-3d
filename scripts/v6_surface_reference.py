@@ -24,7 +24,7 @@ for line,slug,kfs in base.PILOT_CLIPS:
 bpy.ops.wm.open_mainfile(filepath=str(candidate),load_ui=False)
 tag=folder.name
 report=json.loads(Path('v6/exp_'+tag+'/trial.json').read_text())
-assert report['tag']==tag and tag in ('m10','m11','m12','m13')
+assert report['tag']==tag and tag in tuple('m'+str(i) for i in range(10,18))
 out={}
 canonical={}
 def edge_set(es):return {tuple(sorted(e)) for e in es}
@@ -46,7 +46,7 @@ def verify(p,rest,edges,old,oe):
   assert abs(w.sum()-1)<1e-5 and w.min()>=0 and max(ids)<parent_count
   delta=w@(np.array(old)[ids]-np.array(rest)[ids])
   old.append((np.array(rest[i])+delta).tolist())
-  if tag=='m13':
+  if tag!='m10':
    expected.update((k,i) for k in ids)
   else:
    n=(i-parent_count)%9

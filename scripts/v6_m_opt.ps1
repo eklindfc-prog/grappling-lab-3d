@@ -1,8 +1,9 @@
-param([string]$work,[switch]$Surface)
+param([string]$work,[switch]$Surface,[ValidatePattern("^m1[4-7]$")][string]$Only)
 $ErrorActionPreference='Stop'
 $rev=(Resolve-Path ../stage4-skinned-review).Path
 $src=(Resolve-Path ../technical-ready-v3/source-frames.json).Path
 $tags=if($Surface){'m10','m11','m12','m13'}else{'m6','m7','m8','m9'}
+if($Only){if(!$Surface){throw "Use -Surface"};$tags=@($Only)}
 foreach($tag in $tags){
  $x="$work\$tag"
  $target="v6/exp_$tag"

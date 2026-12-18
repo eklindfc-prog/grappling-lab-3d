@@ -6,7 +6,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from collections import defaultdict
 tag,scratch=sys.argv[-2:]
-assert tag in ('m10','m11','m12','m13')
+assert tag in tuple('m'+str(i) for i in range(10,18))
 out=Path('v6/exp_'+tag)
 dest=Path(scratch)/(tag+'.blend')
 assert not dest.exists() and dest.parent.resolve()!=out.resolve()
@@ -67,7 +67,7 @@ def inset(p,patches):
         ids=row['quad']
         c=np.array([row['coeff'][row['tri'].index(i)] if i in row['tri'] else 0 for i in ids])
         c=c*.92+.02
-        for radius,fall in ([(0,1)] if tag=="m13" else [(0,1),(.25,.68),(.62,.2)]):
+        for radius,fall in ([(0,1)] if tag!="m10" else [(0,1),(.25,.68),(.62,.2)]):
             for corner in range(4 if radius else 1):
                 coeff=c*(1-radius)+radius*np.eye(4)[corner]
                 plan.append((ids,coeff,row,fall))
@@ -111,7 +111,7 @@ def inset(p,patches):
             verts=list(face.verts)
             mat=face.material_index
             bm.faces.remove(face)
-            mid=created[j if tag=="m13" else j*9]
+            mid=created[j if tag!="m10" else j*9]
             inner=created[j*9+1:j*9+5]
             outer=created[j*9+5:j*9+9]
             def add(v):
@@ -120,7 +120,7 @@ def inset(p,patches):
                 q.smooth=True
             for i in range(4):
                 k=(i+1)%4
-                if tag=="m13":
+                if tag!="m10":
                     add([mid,verts[i],verts[k]])
                     continue
                 add([mid,inner[i],inner[k]])
@@ -227,6 +227,9 @@ def reshape(p,zone):
         if tag!="m13":
             for fi in (i,j):
                 for edge in edges(polygons[fi]):used.update(incident[edge])
+    apply_patches(p,chosen)
+
+def apply_patches(p,chosen):
     report['reshape_P'+str(p)]=chosen
     print('patches',p,len(chosen),flush=True)
     for l in lines:
@@ -407,5 +410,9 @@ for l in lines:
     for f,dg in poses(l):
         if f==samples[l]:
             for p in (1,2):oldfaces[l,p]=topo(obj(l,p).evaluated_get(dg))
-fitted()
-audit()
+if __name__=='__main__':
+    if tag in ('m10','m11','m12','m13'):
+        fitted()
+    else:
+        runpy.run_path('scripts/v6_patch_search.py',init_globals=globals())['build']()
+    audit()

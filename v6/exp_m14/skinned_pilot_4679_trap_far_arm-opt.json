@@ -1,0 +1,43 @@
+{
+  "optimization": {
+    "input_path": "C:\\Users\\Linus\\AppData\\Local\\Temp\\gl-m14-m17-38faa17\\m14\\glb\\skinned_pilot_4679_trap_far_arm.glb",
+    "output_path": "C:\\Users\\Linus\\AppData\\Local\\Temp\\gl-m14-m17-38faa17\\m14/opt/glb/skinned_pilot_4679_trap_far_arm.glb",
+    "bytes_before": 603752,
+    "bytes_after": 473040,
+    "bytes_saved": 130712,
+    "size_reduction_pct": 21.65,
+    "accessors_before": 464,
+    "accessors_after": 372,
+    "buffer_views_before": 566,
+    "buffer_views_after": 497,
+    "channels_removed_equal": 92,
+    "channels_removed_written_to_trs": 0,
+    "channels_removed_total": 92,
+    "morph_targets_removed": 0,
+    "morph_targets_removed_per_mesh": {},
+    "dense_normal_targets_converted": 23,
+    "morph_normal_deltas_dropped": 7098,
+    "morph_normal_targets_omitted_all_small": 0,
+    "seam_vertices_welded_per_athlete": {
+      "SK_L4679_P1_Mesh": 152,
+      "SK_L4679_P2_Mesh": 152
+    }
+  },
+  "verification": {
+    "parsed_ok": true,
+    "key_times_tested": 13,
+    "max_local_translation_diff": 8.058100888774788e-07,
+    "max_local_rotation_diff": 1.5497793165333926e-07,
+    "max_local_scale_diff": 5.960464477539062e-07,
+    "max_local_trs_diff": 8.058100888774788e-07,
+    "max_skinned_vertex_pos_diff_m": 9.633063602408095e-07,
+    "sa_nodes_before": 48,
+    "sa_nodes_after": 48,
+    "sa_clips_before": 46,
+    "sa_clips_after": 46,
+    "sa_counts_unchanged": true,
+    "extensions_preserved": true,
+    "all_buffer_views_4byte_aligned": true,
+    "passed": true
+  }
+}
