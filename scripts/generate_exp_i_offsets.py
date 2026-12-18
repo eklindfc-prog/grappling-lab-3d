@@ -39,8 +39,12 @@ I1_PATH = ROOT / "v6" / "exp_i" / "offsets.json"
 I1_VIOL_PATH = ROOT / "v6" / "exp_i" / "i1-edge-violations.json"
 I2_PATH = ROOT / "v6" / "exp_i" / "offsets_i2.json"
 I3_PATH = ROOT / "v6" / "exp_i" / "offsets_i3.json"
+I3_VIOL_PATH = ROOT / "v6" / "exp_i3" / "i3-edge-violations.json"
+I4_PATH = ROOT / "v6" / "exp_i" / "offsets_i4.json"
+I2_PEAK_DIR = ROOT / "v6" / "exp_i2"
 OUT_PATH = I2_PATH
 KEYFRAMES = ("4607_f7", "4626_f19", "4679_f13")
+PEAK_I2_FRAMES = ("4607_f3", "4607_f4", "4626_f14", "4626_f15")
 
 
 # ---------------------------------------------------------------------------
@@ -1392,6 +1396,302 @@ def synthesize_p2_i3_offsets(
 
 
 # ---------------------------------------------------------------------------
+# exp_i4 synthesis: fix i3's 2 neck edge violations (lock entire neck to 0.0 mm
+# identical to i2) and reduce P2 peak self-intersections below 500 across all 7
+# available posed P2 frames (4607_f3, 4607_f4, 4626_f14, 4626_f15, 4607_f7,
+# 4626_f19, 4679_f13) using strictly safe, smoothly feathered non-neck,
+# non-hand/foot, non-crease deltas (armpit/torso, pelvis/thigh, shin, distal forearm).
+# ---------------------------------------------------------------------------
+P2_I4_HALF_DELTAS_MM: Dict[int, Vec3] = {
+    21: (-6.95, -3.45, 0.0), 22: (-7.41, 1.59, 0.0), 23: (-2.0, 1.5, 0.0),
+    33: (1.5, -2.0, 1.38), 34: (-0.75, -2.25, 2.5), 35: (-7.68, 1.18, 1.38),
+    36: (-7.75, -1.25, 0.0), 38: (-3.0, 1.5, 0.0), 39: (-2.0, 0.0, 0.0),
+    50: (0.0, 0.0, 1.38), 51: (-1.75, 1.75, 0.0), 83: (0.0, 0.48, -1.93),
+    84: (-3.93, 0.0, 0.0), 98: (0.0, 0.48, -1.93), 99: (-3.93, 0.5, -3.5),
+    100: (-7.5, 0.48, -1.93), 101: (-3.93, 0.0, 0.0), 103: (0.0, -1.38, 0.0),
+    112: (1.41, -0.91, 0.0), 113: (0.0, 1.0, 0.0), 115: (-4.0, 2.48, -1.93),
+    116: (-3.93, 1.41, -1.41), 117: (0.0, 2.83, -0.83), 118: (2.0, 0.48, 0.2),
+    119: (5.36, -1.14, 2.0), 128: (2.83, -2.83, 0.0), 129: (1.41, -0.91, 0.0),
+    133: (2.0, -1.7, 0.8), 134: (1.36, 2.42, -2.6), 135: (4.47, -0.96, -2.38),
+    146: (-4.0, 1.41, -1.41), 147: (1.88, 1.77, 3.18), 316: (0.0, -1.41, -1.41),
+    317: (0.0, -4.83, -2.83), 318: (0.0, -5.41, -3.41), 319: (0.0, -2.0, -4.0),
+    320: (0.0, 0.0, -2.0), 327: (0.0, -1.41, -1.41), 328: (0.0, -2.0, 0.0),
+    329: (2.0, 0.0, -2.0), 335: (-2.0, 0.0, 0.0), 338: (2.0, 0.0, 0.0),
+    339: (4.0, 0.0, 0.0), 340: (2.0, 0.0, 0.0), 344: (-2.0, 0.0, 0.0),
+    345: (-4.0, 0.0, 0.0), 346: (-2.0, 0.0, 0.0), 349: (2.0, 0.0, 0.0),
+    384: (-2.83, 2.83, 0.0), 385: (-2.83, 2.83, 2.0), 386: (-3.41, 1.41, 0.0),
+    387: (-4.0, 2.0, 0.0), 388: (-2.0, 0.0, 0.0), 389: (0.0, -1.36, 1.36),
+    390: (0.0, -2.47, 2.47), 391: (0.0, -1.36, 1.36), 393: (-1.41, 1.41, 0.0),
+    394: (-2.83, 2.83, 2.0), 395: (-2.83, 2.83, 4.0), 396: (-1.41, 0.59, 2.0),
+    397: (-2.0, 4.0, 0.0), 398: (0.0, 2.0, 0.0), 399: (-1.41, 1.41, 0.0),
+    400: (0.0, -1.36, 1.36), 404: (-1.41, 1.41, 0.0), 405: (-1.41, -1.41, 2.0),
+    406: (-2.83, -2.83, 0.0), 407: (-1.41, 0.59, 0.0), 408: (-1.41, 1.41, 0.0),
+    409: (-2.83, 2.83, 0.0), 410: (-1.41, 1.41, 0.0), 655: (0.0, 4.0, 0.0),
+    660: (0.0, 4.0, 0.0), 665: (0.0, 2.0, 0.0), 670: (0.0, 2.0, 0.0),
+    730: (-1.41, 1.41, 0.0), 731: (-2.83, 2.83, 0.0), 732: (-1.41, 1.41, 0.0),
+}
+
+
+def load_quad_edges(obj_path: Path) -> List[Tuple[int, int]]:
+    qedges: Set[Tuple[int, int]] = set()
+    for ln in obj_path.read_text(encoding="utf-8").splitlines():
+        if ln.startswith("f "):
+            vs = [int(tok.split("/")[0]) - 1 for tok in ln.split()[1:]]
+            for k in range(len(vs)):
+                u, v = vs[k], vs[(k + 1) % len(vs)]
+                qedges.add((min(u, v), max(u, v)))
+    return sorted(qedges)
+
+
+def synthesize_p2_i4_offsets(
+    i2_p2_offsets: Dict[str, List[float]],
+    verts: Sequence[Vec3],
+    faces: Sequence[Tuple[int, int, int]],
+    vmeta: Sequence[dict],
+) -> Dict[str, List[float]]:
+    """Build P2 exp_i4 offsets starting from offsets_i2.json with:
+    - Entire neck & head locked strictly to i2 (0.0 mm, eliminating i3's 170-186 & 157-173 viols)
+    - Anchors 0.0 mm, hands/fingers/thumbs/feet/toes untouched (thumb_02 = 0.0 mm)
+    - Elbow, knee, and wrist crease cores locked strictly to i2
+    - All tight real-edge endpoints (<0.32 or >2.65 across all 7 posed P2 frames) locked to i2
+    - Rest edge [0.77, 1.32], 0 flips, 0 new rest self-intersections, exact L/R symmetry.
+    """
+    n = len(verts)
+    edges, adj = build_topology(n, faces)
+    quad_edges = load_quad_edges(PACK_DIR / "P2_rest.obj")
+    mirror = build_mirror_map(verts)
+    pbones = [primary_bone(r) for r in vmeta]
+    rest_edge_len = [v_len(v_sub(verts[v], verts[u])) for u, v in edges]
+    rest_face_normals = [
+        v_cross(v_sub(verts[b], verts[a]), v_sub(verts[c], verts[a])) for a, b, c in faces
+    ]
+    base_self_hits = find_self_intersections(verts, faces)
+
+    base_i2_m: List[List[float]] = [[0.0, 0.0, 0.0] for _ in range(n)]
+    for k, val in i2_p2_offsets.items():
+        idx = int(k)
+        base_i2_m[idx] = [float(val[0]) / 1000.0, float(val[1]) / 1000.0, float(val[2]) / 1000.0]
+    i2_rest: List[Vec3] = [
+        (verts[i][0] + base_i2_m[i][0], verts[i][1] + base_i2_m[i][1], verts[i][2] + base_i2_m[i][2])
+        for i in range(n)
+    ]
+
+    # Joint crease cores (elbow, knee, wrist)
+    def joint_core(pairs_b: Sequence[Tuple[str, str]]) -> Set[int]:
+        core: Set[int] = set()
+        for b1, b2 in pairs_b:
+            for i in range(n):
+                w = dict(vmeta[i]["w"])
+                if w.get(b1, 0.0) >= 0.05 and w.get(b2, 0.0) >= 0.05:
+                    core.add(i)
+            for u, v in quad_edges:
+                if {pbones[u], pbones[v]} == {b1, b2}:
+                    core.add(u)
+                    core.add(v)
+        return core
+
+    locked_to_i2: Set[int] = set()
+    hard_zero: Set[int] = set()
+    forbidden = ("hand", "finger", "thumb", "foot", "toe", "neck", "head")
+    for i in range(n):
+        if vmeta[i]["anchor"] or bone_weight(vmeta[i], ("thumb_02_L", "thumb_02_R")) > 0.50:
+            hard_zero.add(i)
+            locked_to_i2.add(i)
+        if any(tok in pbones[i] for tok in forbidden):
+            locked_to_i2.add(i)
+    locked_to_i2 |= joint_core([("upper_arm_L", "forearm_L"), ("upper_arm_R", "forearm_R")])
+    locked_to_i2 |= joint_core([("thigh_L", "shin_L"), ("thigh_R", "shin_R")])
+    locked_to_i2 |= joint_core([("forearm_twist_L", "hand_L"), ("forearm_twist_R", "hand_R")])
+    for v in (157, 170, 173, 186, 189, 202, 701, 711, 1047, 1052):
+        locked_to_i2.add(v)
+        locked_to_i2.add(mirror[v])
+
+    # Load all 7 posed frames (3 h5 OBJs + 4 peak i2 OBJs) to lock tight real edges
+    kabsch_h5 = precompute_kabsch_frames("P2", verts, adj)
+    peak_frames: Dict[str, Tuple[List[Vec3], List[List[List[float]]]]] = {}
+    for kf in PEAK_I2_FRAMES:
+        p = I2_PEAK_DIR / f"posed_i2_{kf}_P2.obj"
+        if p.exists():
+            pv, _ = load_obj(p)
+            rots = [
+                kabsch_rotation_1ring(
+                    i2_rest[i], pv[i], [i2_rest[nb] for nb in adj[i]], [pv[nb] for nb in adj[i]]
+                )
+                for i in range(n)
+            ]
+            peak_frames[kf] = (pv, rots)
+
+    # Lock tight real-edge endpoints (<0.32 or >2.65 across all 7 frames)
+    for kf, (pv, _) in kabsch_h5.items():
+        for u, v in quad_edges:
+            l0 = v_len(v_sub(verts[v], verts[u]))
+            r = v_len(v_sub(pv[v], pv[u])) / max(1e-9, l0)
+            if r < 0.32 or r > 2.65:
+                locked_to_i2.update((u, v, mirror[u], mirror[v]))
+    for kf, (pv, _) in peak_frames.items():
+        for u, v in quad_edges:
+            l0 = v_len(v_sub(i2_rest[v], i2_rest[u]))
+            r = v_len(v_sub(pv[v], pv[u])) / max(1e-9, l0)
+            if r < 0.32 or r > 2.65:
+                locked_to_i2.update((u, v, mirror[u], mirror[v]))
+    for i in list(locked_to_i2):
+        locked_to_i2.add(mirror[i])
+    for i in list(hard_zero):
+        hard_zero.add(mirror[i])
+
+    # Apply symmetric P2_I4_HALF_DELTAS_MM onto base_i2_m
+    disp: List[List[float]] = [row[:] for row in base_i2_m]
+    for idx, (dx_mm, dy_mm, dz_mm) in P2_I4_HALF_DELTAS_MM.items():
+        if idx in locked_to_i2 or mirror[idx] in locked_to_i2:
+            continue
+        m = mirror[idx]
+        disp[idx][0] += dx_mm / 1000.0
+        disp[idx][1] += dy_mm / 1000.0
+        disp[idx][2] += dz_mm / 1000.0
+        if m != idx:
+            disp[m][0] -= dx_mm / 1000.0
+            disp[m][1] += dy_mm / 1000.0
+            disp[m][2] += dz_mm / 1000.0
+
+    def enforce_sym_and_locks(d_arr: List[List[float]]) -> None:
+        visited = [False] * n
+        for i in range(n):
+            if i in hard_zero:
+                d_arr[i] = [0.0, 0.0, 0.0]
+                visited[i] = True
+                continue
+            if i in locked_to_i2:
+                d_arr[i] = base_i2_m[i][:]
+                visited[i] = True
+                continue
+            if visited[i]:
+                continue
+            m = mirror[i]
+            if m == i or abs(verts[i][0]) < 1e-4:
+                d_arr[i][0] = 0.0
+                visited[i] = True
+            else:
+                ax_v = 0.5 * (d_arr[i][0] - d_arr[m][0])
+                ay_v = 0.5 * (d_arr[i][1] + d_arr[m][1])
+                az_v = 0.5 * (d_arr[i][2] + d_arr[m][2])
+                d_arr[i] = [ax_v, ay_v, az_v]
+                d_arr[m] = [-ax_v, ay_v, az_v]
+                visited[i] = visited[m] = True
+
+    enforce_sym_and_locks(disp)
+
+    # Iterative guard: rest edges, flips, 7-frame posed real edges, 0 new rest SI
+    for _it in range(40):
+        cur = [
+            (verts[i][0] + disp[i][0], verts[i][1] + disp[i][1], verts[i][2] + disp[i][2])
+            for i in range(n)
+        ]
+        bad_verts: Set[int] = set()
+        for ei, (u, v) in enumerate(edges):
+            if disp[u] == base_i2_m[u] and disp[v] == base_i2_m[v]:
+                continue
+            r0 = rest_edge_len[ei]
+            if r0 > 1e-9:
+                ratio = v_len(v_sub(cur[v], cur[u])) / r0
+                if ratio < 0.77 or ratio > 1.32:
+                    bad_verts.update((u, v))
+        for fi, (a, b, c) in enumerate(faces):
+            fn = v_cross(v_sub(cur[b], cur[a]), v_sub(cur[c], cur[a]))
+            if v_dot(fn, rest_face_normals[fi]) <= 1e-8:
+                bad_verts.update((a, b, c))
+        for kf, (pv, rots) in kabsch_h5.items():
+            pa = [
+                v_add(pv[i], mat3_mul_vec(rots[i], (disp[i][0], disp[i][1], disp[i][2])))
+                if (disp[i][0] != 0.0 or disp[i][1] != 0.0 or disp[i][2] != 0.0)
+                else pv[i]
+                for i in range(n)
+            ]
+            for u, v in quad_edges:
+                if disp[u] == base_i2_m[u] and disp[v] == base_i2_m[v]:
+                    continue
+                rl = v_len(v_sub(cur[v], cur[u]))
+                pr = v_len(v_sub(pa[v], pa[u])) / max(1e-9, rl)
+                if pr < 0.255 or pr > 2.95:
+                    bad_verts.update((u, v))
+        for kf, (pv, rots) in peak_frames.items():
+            pa = [
+                v_add(
+                    pv[i],
+                    mat3_mul_vec(
+                        rots[i],
+                        (
+                            disp[i][0] - base_i2_m[i][0],
+                            disp[i][1] - base_i2_m[i][1],
+                            disp[i][2] - base_i2_m[i][2],
+                        ),
+                    ),
+                )
+                if disp[i] != base_i2_m[i]
+                else pv[i]
+                for i in range(n)
+            ]
+            for u, v in quad_edges:
+                if disp[u] == base_i2_m[u] and disp[v] == base_i2_m[v]:
+                    continue
+                rl = v_len(v_sub(cur[v], cur[u]))
+                pr = v_len(v_sub(pa[v], pa[u])) / max(1e-9, rl)
+                if pr < 0.255 or pr > 2.95:
+                    bad_verts.update((u, v))
+        if not bad_verts:
+            break
+        for i in bad_verts:
+            if i not in locked_to_i2:
+                for c in range(3):
+                    disp[i][c] = 0.80 * disp[i][c] + 0.20 * base_i2_m[i][c]
+        enforce_sym_and_locks(disp)
+
+    for _si in range(20):
+        cur = [
+            (verts[i][0] + disp[i][0], verts[i][1] + disp[i][1], verts[i][2] + disp[i][2])
+            for i in range(n)
+        ]
+        new_hits = find_self_intersections(cur, faces) - base_self_hits
+        if not new_hits:
+            break
+        hit_verts: Set[int] = set()
+        for fi, fj in new_hits:
+            hit_verts.update(faces[fi])
+            hit_verts.update(faces[fj])
+        for i in hit_verts:
+            if i not in locked_to_i2:
+                for c in range(3):
+                    disp[i][c] = 0.65 * disp[i][c] + 0.35 * base_i2_m[i][c]
+        enforce_sym_and_locks(disp)
+
+    out: Dict[str, List[float]] = {}
+    visited = [False] * n
+    for i in range(n):
+        if i in hard_zero or visited[i]:
+            continue
+        m = mirror[i]
+        rx = round(disp[i][0] * 1000.0, 1)
+        ry = round(disp[i][1] * 1000.0, 1)
+        rz = round(disp[i][2] * 1000.0, 1)
+        if m == i or abs(verts[i][0]) < 1e-4:
+            rx = 0.0
+        mag = math.sqrt(rx * rx + ry * ry + rz * rz)
+        if mag > 40.0:
+            s = 39.8 / mag
+            rx, ry, rz = round(rx * s, 1), round(ry * s, 1), round(rz * s, 1)
+        rx = 0.0 if rx == 0.0 else rx
+        ry = 0.0 if ry == 0.0 else ry
+        rz = 0.0 if rz == 0.0 else rz
+        if rx != 0.0 or ry != 0.0 or rz != 0.0:
+            out[str(i)] = [rx, ry, rz]
+            if m != i and m not in hard_zero:
+                mrx = 0.0 if rx == 0.0 else -rx
+                out[str(m)] = [mrx, ry, rz]
+        visited[i] = visited[m] = True
+
+    return dict(sorted(out.items(), key=lambda kv: int(kv[0])))
+
+
+# ---------------------------------------------------------------------------
 # Full independent verifier (re-loads written JSON from disk!)
 # ---------------------------------------------------------------------------
 def load_disp_mm(offs: Dict[str, List[float]], n: int) -> List[Vec3]:
@@ -1634,6 +1934,77 @@ def verify_offsets_file(path: Path, compare_i2_path: Optional[Path] = None) -> N
                     f"    {k[0]}/{k[1]:24s}: {zc_i2[k]:3d} -> {zc_cur[k]:3d} ({zc_cur[k] - zc_i2[k]:+3d})"
                 )
 
+    # Check the 2 i3-violating neck edges if i3-edge-violations.json exists
+    if I3_VIOL_PATH.exists():
+        i3_viols = json.loads(I3_VIOL_PATH.read_text(encoding="utf-8")).get("violating_edges", [])
+        print("\n=== THE 2 i3 VIOLATING NECK EDGES: VERIFY FIXED ===")
+        for ve in i3_viols:
+            pk = ve["player"]
+            a, b = ve["edge"]
+            _, _, _, _, _, disp_cur, _ = rest_data[pk]
+            print(
+                f"  {pk} {a}-{b} ({ve['bones']}): local_i3_worst={ve['worst_ratio']}@{ve['at']} | "
+                f"cur_off=({v_len(disp_cur[a]):.1f},{v_len(disp_cur[b]):.1f})mm"
+            )
+
+    # Peak 4 exported i2 P2 frames (4607_f3, 4607_f4, 4626_f14, 4626_f15)
+    peak_avail = [kf for kf in PEAK_I2_FRAMES if (I2_PEAK_DIR / f"posed_i2_{kf}_P2.obj").exists()]
+    if peak_avail and i2_data is not None:
+        print(
+            f"\n=== P2 4 PEAK POSED FRAMES (v6/exp_i2/posed_i2_*_P2.obj, 1-RING KABSCH; {69 - len(KEYFRAMES) - len(peak_avail)} OTHER FRAMES NOT TESTED) ==="
+        )
+        p2_verts, p2_new, p2_faces, _, p2_adj, p2_disp_cur, p2_vmeta = rest_data["P2"]
+        p2_qedges = load_quad_edges(PACK_DIR / "P2_rest.obj")
+        p2_fb = deterministic_face_bones(p2_faces, p2_vmeta)
+        p2_disp_i2 = load_disp_mm(i2_data["P2"], len(p2_verts))
+        i2_rest_p2 = [
+            v_add(p2_verts[i], v_scale(p2_disp_i2[i], 1.0 / 1000.0)) for i in range(len(p2_verts))
+        ]
+        delta_i2_m = [
+            v_scale(v_sub(p2_disp_cur[i], p2_disp_i2[i]), 1.0 / 1000.0)
+            for i in range(len(p2_verts))
+        ]
+        for kf in peak_avail:
+            pv2, _ = load_obj(I2_PEAK_DIR / f"posed_i2_{kf}_P2.obj")
+            rots = [
+                kabsch_rotation_1ring(
+                    i2_rest_p2[i],
+                    pv2[i],
+                    [i2_rest_p2[nb] for nb in p2_adj[i]],
+                    [pv2[nb] for nb in p2_adj[i]],
+                )
+                for i in range(len(p2_verts))
+            ]
+            pv_cur = [
+                v_add(pv2[i], mat3_mul_vec(rots[i], delta_i2_m[i]))
+                if delta_i2_m[i] != (0.0, 0.0, 0.0)
+                else pv2[i]
+                for i in range(len(p2_verts))
+            ]
+            h_i2 = find_self_intersections(pv2, p2_faces)
+            h_cur = find_self_intersections(pv_cur, p2_faces)
+            all_r, chg_r = [], []
+            for u, v in p2_qedges:
+                rl = v_len(v_sub(p2_new[v], p2_new[u]))
+                rn = v_len(v_sub(pv_cur[v], pv_cur[u])) / max(1e-9, rl)
+                all_r.append((rn, u, v))
+                if delta_i2_m[u] != (0.0, 0.0, 0.0) or delta_i2_m[v] != (0.0, 0.0, 0.0):
+                    chg_r.append((rn, u, v))
+                    assert 0.25 <= rn <= 3.0, (
+                        f"P2 peak {kf} changed quad edge {u}-{v} ratio {rn:.4f} out of [0.25, 3.0]!"
+                    )
+            all_r.sort()
+            chg_r.sort()
+            chg_str = (
+                f"[{chg_r[0][0]:.3f} ({chg_r[0][1]}-{chg_r[0][2]}), {chg_r[-1][0]:.3f} ({chg_r[-1][1]}-{chg_r[-1][2]})]"
+                if chg_r
+                else "none"
+            )
+            print(
+                f"  P2 {kf}: self_pairs i2={len(h_i2)} -> cur={len(h_cur)} ({len(h_cur) - len(h_i2):+d}) | "
+                f"ALL_Q=[{all_r[0][0]:.3f}, {all_r[-1][0]:.3f}] | CHANGED_Q={chg_str}"
+            )
+
     # Kabsch 1-ring posed cross-athlete penetration estimate before/after per keyframe
     print("\n=== KABSCH 1-RING POSED PENETRATION ESTIMATE (h5 -> CURRENT, COMPUTED) ===")
     tot_b = tot_a = 0
@@ -1677,13 +2048,13 @@ def verify_offsets_file(path: Path, compare_i2_path: Optional[Path] = None) -> N
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Generate and verify rest-space athlete offsets (i2 or i3 mode)."
+        description="Generate and verify rest-space athlete offsets (i2, i3, or i4 mode)."
     )
     parser.add_argument(
         "--mode",
-        choices=("i2", "i3"),
-        default="i3",
-        help="i2 writes v6/exp_i/offsets_i2.json; i3 (default) reads i2 and writes v6/exp_i/offsets_i3.json.",
+        choices=("i2", "i3", "i4"),
+        default="i4",
+        help="i2 writes offsets_i2.json; i3 writes offsets_i3.json; i4 (default) reads i2 and writes offsets_i4.json.",
     )
     args = parser.parse_args()
 
@@ -1699,7 +2070,7 @@ def main() -> None:
         verify_offsets_file(I2_PATH)
         return
 
-    # i3 mode: start from v6/exp_i/offsets_i2.json (never overwrite offsets.json or offsets_i2.json)
+    # i3 / i4 mode: start from v6/exp_i/offsets_i2.json (never overwrite offsets.json, offsets_i2.json, or offsets_i3.json)
     if I2_PATH.exists():
         i2_payload = json.loads(I2_PATH.read_text(encoding="utf-8"))
     else:
@@ -1713,13 +2084,23 @@ def main() -> None:
     p2_verts, p2_faces = load_obj(PACK_DIR / "P2_rest.obj")
     p2_vmeta = json.loads((PACK_DIR / "P2_vertices.json").read_text(encoding="utf-8"))
 
-    payload_i3: Dict[str, Dict[str, List[float]]] = {
+    if args.mode == "i3":
+        payload_i3: Dict[str, Dict[str, List[float]]] = {
+            "P1": i2_payload["P1"],
+            "P2": synthesize_p2_i3_offsets(i2_payload["P2"], p2_verts, p2_faces, p2_vmeta),
+        }
+        I3_PATH.parent.mkdir(parents=True, exist_ok=True)
+        I3_PATH.write_text(json.dumps(payload_i3, separators=(",", ":")), encoding="utf-8")
+        verify_offsets_file(I3_PATH, compare_i2_path=I2_PATH)
+        return
+
+    payload_i4: Dict[str, Dict[str, List[float]]] = {
         "P1": i2_payload["P1"],
-        "P2": synthesize_p2_i3_offsets(i2_payload["P2"], p2_verts, p2_faces, p2_vmeta),
+        "P2": synthesize_p2_i4_offsets(i2_payload["P2"], p2_verts, p2_faces, p2_vmeta),
     }
-    I3_PATH.parent.mkdir(parents=True, exist_ok=True)
-    I3_PATH.write_text(json.dumps(payload_i3, separators=(",", ":")), encoding="utf-8")
-    verify_offsets_file(I3_PATH, compare_i2_path=I2_PATH)
+    I4_PATH.parent.mkdir(parents=True, exist_ok=True)
+    I4_PATH.write_text(json.dumps(payload_i4, separators=(",", ":")), encoding="utf-8")
+    verify_offsets_file(I4_PATH, compare_i2_path=I2_PATH)
 
 
 if __name__ == "__main__":
