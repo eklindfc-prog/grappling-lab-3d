@@ -1,0 +1,810 @@
+{
+  "thresholds": {
+    "dihedral_deg": 115.0,
+    "aspect_limit": 10.0,
+    "normal_dot_min": 0.25
+  },
+  "arm_sliver_hits_total": 5602,
+  "top_arm_slivers": [
+    {
+      "clip": 4626,
+      "frame": 22,
+      "player": "P1",
+      "verts": [
+        123,
+        140,
+        139
+      ],
+      "bones": [
+        "spine_03",
+        "upper_arm_R"
+      ],
+      "dihedral_deg": 179.9,
+      "aspect": 5.73,
+      "min_vnorm_dot": -0.649,
+      "area_mm2": 359.64
+    },
+    {
+      "clip": 4626,
+      "frame": 22,
+      "player": "P1",
+      "verts": [
+        122,
+        123,
+        139
+      ],
+      "bones": [
+        "spine_03",
+        "upper_arm_R"
+      ],
+      "dihedral_deg": 179.9,
+      "aspect": 2.84,
+      "min_vnorm_dot": 0.383,
+      "area_mm2": 1561.04
+    },
+    {
+      "clip": 4626,
+      "frame": 19,
+      "player": "P1",
+      "verts": [
+        147,
+        148,
+        162
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_L"
+      ],
+      "dihedral_deg": 179.8,
+      "aspect": 5.29,
+      "min_vnorm_dot": -0.703,
+      "area_mm2": 2395.42
+    },
+    {
+      "clip": 4607,
+      "frame": 4,
+      "player": "P1",
+      "verts": [
+        132,
+        133,
+        655
+      ],
+      "bones": [
+        "upper_arm_L"
+      ],
+      "dihedral_deg": 179.7,
+      "aspect": 4.33,
+      "min_vnorm_dot": -0.738,
+      "area_mm2": 91.83
+    },
+    {
+      "clip": 4607,
+      "frame": 4,
+      "player": "P1",
+      "verts": [
+        131,
+        132,
+        655
+      ],
+      "bones": [
+        "upper_arm_L"
+      ],
+      "dihedral_deg": 179.7,
+      "aspect": 9.3,
+      "min_vnorm_dot": 0.162,
+      "area_mm2": 78.3
+    },
+    {
+      "clip": 4626,
+      "frame": 17,
+      "player": "P1",
+      "verts": [
+        151,
+        166,
+        165
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_R"
+      ],
+      "dihedral_deg": 179.6,
+      "aspect": 1.43,
+      "min_vnorm_dot": -0.529,
+      "area_mm2": 829.72
+    },
+    {
+      "clip": 4626,
+      "frame": 27,
+      "player": "P1",
+      "verts": [
+        701,
+        712,
+        711
+      ],
+      "bones": [
+        "forearm_L",
+        "upper_arm_L"
+      ],
+      "dihedral_deg": 179.6,
+      "aspect": 3.41,
+      "min_vnorm_dot": -0.489,
+      "area_mm2": 75.58
+    },
+    {
+      "clip": 4607,
+      "frame": 4,
+      "player": "P2",
+      "verts": [
+        147,
+        161,
+        658
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_L"
+      ],
+      "dihedral_deg": 179.6,
+      "aspect": 8.43,
+      "min_vnorm_dot": -0.367,
+      "area_mm2": 2255.89
+    },
+    {
+      "clip": 4607,
+      "frame": 4,
+      "player": "P2",
+      "verts": [
+        147,
+        148,
+        161
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_L"
+      ],
+      "dihedral_deg": 179.6,
+      "aspect": 3.16,
+      "min_vnorm_dot": -0.204,
+      "area_mm2": 1524.5
+    },
+    {
+      "clip": 4679,
+      "frame": 7,
+      "player": "P1",
+      "verts": [
+        702,
+        703,
+        712
+      ],
+      "bones": [
+        "forearm_L",
+        "upper_arm_L"
+      ],
+      "dihedral_deg": 179.6,
+      "aspect": 4.0,
+      "min_vnorm_dot": -0.13,
+      "area_mm2": 91.82
+    },
+    {
+      "clip": 4679,
+      "frame": 7,
+      "player": "P1",
+      "verts": [
+        712,
+        703,
+        713
+      ],
+      "bones": [
+        "forearm_L"
+      ],
+      "dihedral_deg": 179.6,
+      "aspect": 1.76,
+      "min_vnorm_dot": -0.037,
+      "area_mm2": 219.46
+    },
+    {
+      "clip": 4626,
+      "frame": 17,
+      "player": "P1",
+      "verts": [
+        165,
+        166,
+        182
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_R"
+      ],
+      "dihedral_deg": 179.6,
+      "aspect": 1.79,
+      "min_vnorm_dot": -0.016,
+      "area_mm2": 759.96
+    },
+    {
+      "clip": 4626,
+      "frame": 27,
+      "player": "P1",
+      "verts": [
+        711,
+        712,
+        722
+      ],
+      "bones": [
+        "forearm_L"
+      ],
+      "dihedral_deg": 179.6,
+      "aspect": 2.29,
+      "min_vnorm_dot": 0.464,
+      "area_mm2": 180.35
+    },
+    {
+      "clip": 4626,
+      "frame": 9,
+      "player": "P1",
+      "verts": [
+        151,
+        166,
+        165
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_R"
+      ],
+      "dihedral_deg": 179.5,
+      "aspect": 2.1,
+      "min_vnorm_dot": -0.788,
+      "area_mm2": 639.92
+    },
+    {
+      "clip": 4607,
+      "frame": 2,
+      "player": "P2",
+      "verts": [
+        153,
+        154,
+        169
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_R"
+      ],
+      "dihedral_deg": 179.5,
+      "aspect": 2.47,
+      "min_vnorm_dot": -0.571,
+      "area_mm2": 896.77
+    },
+    {
+      "clip": 4607,
+      "frame": 2,
+      "player": "P2",
+      "verts": [
+        153,
+        169,
+        858
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_R"
+      ],
+      "dihedral_deg": 179.5,
+      "aspect": 8.24,
+      "min_vnorm_dot": -0.564,
+      "area_mm2": 1611.68
+    },
+    {
+      "clip": 4607,
+      "frame": 5,
+      "player": "P2",
+      "verts": [
+        147,
+        161,
+        658
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_L"
+      ],
+      "dihedral_deg": 179.5,
+      "aspect": 8.43,
+      "min_vnorm_dot": -0.351,
+      "area_mm2": 2324.09
+    },
+    {
+      "clip": 4607,
+      "frame": 5,
+      "player": "P2",
+      "verts": [
+        147,
+        148,
+        161
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_L"
+      ],
+      "dihedral_deg": 179.5,
+      "aspect": 3.32,
+      "min_vnorm_dot": -0.202,
+      "area_mm2": 1452.32
+    },
+    {
+      "clip": 4626,
+      "frame": 19,
+      "player": "P1",
+      "verts": [
+        157,
+        158,
+        173
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_L"
+      ],
+      "dihedral_deg": 179.5,
+      "aspect": 15.98,
+      "min_vnorm_dot": -0.083,
+      "area_mm2": 147.39
+    },
+    {
+      "clip": 4626,
+      "frame": 9,
+      "player": "P1",
+      "verts": [
+        165,
+        166,
+        182
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_R"
+      ],
+      "dihedral_deg": 179.5,
+      "aspect": 1.7,
+      "min_vnorm_dot": -0.082,
+      "area_mm2": 791.53
+    },
+    {
+      "clip": 4607,
+      "frame": 13,
+      "player": "P2",
+      "verts": [
+        161,
+        160,
+        658
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_L"
+      ],
+      "dihedral_deg": 179.4,
+      "aspect": 9.13,
+      "min_vnorm_dot": -0.939,
+      "area_mm2": 1939.46
+    },
+    {
+      "clip": 4626,
+      "frame": 10,
+      "player": "P2",
+      "verts": [
+        147,
+        161,
+        658
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_L"
+      ],
+      "dihedral_deg": 179.4,
+      "aspect": 8.08,
+      "min_vnorm_dot": -0.561,
+      "area_mm2": 2072.63
+    },
+    {
+      "clip": 4626,
+      "frame": 16,
+      "player": "P1",
+      "verts": [
+        151,
+        166,
+        165
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_R"
+      ],
+      "dihedral_deg": 179.4,
+      "aspect": 1.54,
+      "min_vnorm_dot": -0.556,
+      "area_mm2": 824.19
+    },
+    {
+      "clip": 4626,
+      "frame": 10,
+      "player": "P2",
+      "verts": [
+        147,
+        162,
+        161
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_L"
+      ],
+      "dihedral_deg": 179.4,
+      "aspect": 43.4,
+      "min_vnorm_dot": -0.357,
+      "area_mm2": 237.77
+    },
+    {
+      "clip": 4626,
+      "frame": 16,
+      "player": "P1",
+      "verts": [
+        165,
+        166,
+        182
+      ],
+      "bones": [
+        "neck",
+        "upper_arm_R"
+      ],
+      "dihedral_deg": 179.4,
+      "aspect": 1.71,
+      "min_vnorm_dot": -0.185,
+      "area_mm2": 791.05
+    }
+  ],
+  "top_all_creases": [
+    {
+      "tri": "P1:773-783-826",
+      "hits": 69,
+      "max_dihedral_deg": 180.0,
+      "max_aspect": 11.97,
+      "min_vnorm_dot": -0.981,
+      "worst_at": "4679_f3",
+      "bones": [
+        "fingers_L",
+        "hand_L",
+        "thumb_01_L"
+      ]
+    },
+    {
+      "tri": "P1:773-784-783",
+      "hits": 64,
+      "max_dihedral_deg": 180.0,
+      "max_aspect": 55.0,
+      "min_vnorm_dot": -0.326,
+      "worst_at": "4679_f3",
+      "bones": [
+        "fingers_L",
+        "hand_L"
+      ]
+    },
+    {
+      "tri": "P2:534-535-525",
+      "hits": 55,
+      "max_dihedral_deg": 180.0,
+      "max_aspect": 3.18,
+      "min_vnorm_dot": -0.588,
+      "worst_at": "4679_f7",
+      "bones": [
+        "shin_R",
+        "thigh_R"
+      ]
+    },
+    {
+      "tri": "P2:544-535-534",
+      "hits": 55,
+      "max_dihedral_deg": 180.0,
+      "max_aspect": 2.6,
+      "min_vnorm_dot": -0.124,
+      "worst_at": "4679_f7",
+      "bones": [
+        "shin_R"
+      ]
+    },
+    {
+      "tri": "P2:369-370-360",
+      "hits": 51,
+      "max_dihedral_deg": 180.0,
+      "max_aspect": 3.96,
+      "min_vnorm_dot": -0.596,
+      "worst_at": "4607_f6",
+      "bones": [
+        "shin_L",
+        "thigh_L"
+      ]
+    },
+    {
+      "tri": "P2:379-370-369",
+      "hits": 51,
+      "max_dihedral_deg": 180.0,
+      "max_aspect": 2.53,
+      "min_vnorm_dot": -0.072,
+      "worst_at": "4607_f6",
+      "bones": [
+        "shin_L"
+      ]
+    },
+    {
+      "tri": "P2:136-137-150",
+      "hits": 69,
+      "max_dihedral_deg": 179.9,
+      "max_aspect": 2.84,
+      "min_vnorm_dot": -0.565,
+      "worst_at": "4626_f6",
+      "bones": [
+        "neck",
+        "spine_03"
+      ]
+    },
+    {
+      "tri": "P2:137-151-150",
+      "hits": 69,
+      "max_dihedral_deg": 179.9,
+      "max_aspect": 13.14,
+      "min_vnorm_dot": -1.0,
+      "worst_at": "4626_f6",
+      "bones": [
+        "neck",
+        "spine_03"
+      ]
+    },
+    {
+      "tri": "P1:122-123-139",
+      "hits": 67,
+      "max_dihedral_deg": 179.9,
+      "max_aspect": 6.48,
+      "min_vnorm_dot": -0.664,
+      "worst_at": "4626_f22",
+      "bones": [
+        "spine_03",
+        "upper_arm_R"
+      ]
+    },
+    {
+      "tri": "P1:484-485-9",
+      "hits": 63,
+      "max_dihedral_deg": 179.9,
+      "max_aspect": 3.91,
+      "min_vnorm_dot": -0.948,
+      "worst_at": "4626_f29",
+      "bones": [
+        "pelvis",
+        "thigh_R"
+      ]
+    },
+    {
+      "tri": "P1:123-140-139",
+      "hits": 27,
+      "max_dihedral_deg": 179.9,
+      "max_aspect": 11.39,
+      "min_vnorm_dot": -0.963,
+      "worst_at": "4626_f22",
+      "bones": [
+        "spine_03",
+        "upper_arm_R"
+      ]
+    },
+    {
+      "tri": "P1:484-9-8",
+      "hits": 26,
+      "max_dihedral_deg": 179.9,
+      "max_aspect": 5.53,
+      "min_vnorm_dot": -0.317,
+      "worst_at": "4626_f29",
+      "bones": [
+        "pelvis",
+        "thigh_R"
+      ]
+    },
+    {
+      "tri": "P2:182-198-197",
+      "hits": 19,
+      "max_dihedral_deg": 179.9,
+      "max_aspect": 3.6,
+      "min_vnorm_dot": -0.474,
+      "worst_at": "4679_f11",
+      "bones": [
+        "neck"
+      ]
+    },
+    {
+      "tri": "P2:197-198-214",
+      "hits": 10,
+      "max_dihedral_deg": 179.9,
+      "max_aspect": 17.1,
+      "min_vnorm_dot": 0.112,
+      "worst_at": "4679_f11",
+      "bones": [
+        "neck"
+      ]
+    },
+    {
+      "tri": "P2:136-150-149",
+      "hits": 69,
+      "max_dihedral_deg": 179.8,
+      "max_aspect": 6.76,
+      "min_vnorm_dot": -0.999,
+      "worst_at": "4607_f18",
+      "bones": [
+        "neck",
+        "spine_03"
+      ]
+    },
+    {
+      "tri": "P2:976-966-1028",
+      "hits": 69,
+      "max_dihedral_deg": 179.8,
+      "max_aspect": 6.18,
+      "min_vnorm_dot": -0.461,
+      "worst_at": "4679_f13",
+      "bones": [
+        "hand_R",
+        "thumb_01_R"
+      ]
+    },
+    {
+      "tri": "P2:976-1028-1027",
+      "hits": 62,
+      "max_dihedral_deg": 179.8,
+      "max_aspect": 4.18,
+      "min_vnorm_dot": -0.822,
+      "worst_at": "4679_f13",
+      "bones": [
+        "hand_R",
+        "thumb_01_R"
+      ]
+    },
+    {
+      "tri": "P2:488-14-13",
+      "hits": 61,
+      "max_dihedral_deg": 179.8,
+      "max_aspect": 13.28,
+      "min_vnorm_dot": -0.724,
+      "worst_at": "4679_f6",
+      "bones": [
+        "pelvis",
+        "thigh_R"
+      ]
+    },
+    {
+      "tri": "P1:150-165-164",
+      "hits": 56,
+      "max_dihedral_deg": 179.8,
+      "max_aspect": 4.91,
+      "min_vnorm_dot": 0.12,
+      "worst_at": "4626_f36",
+      "bones": [
+        "neck"
+      ]
+    },
+    {
+      "tri": "P2:13-14-29",
+      "hits": 53,
+      "max_dihedral_deg": 179.8,
+      "max_aspect": 20.31,
+      "min_vnorm_dot": -0.975,
+      "worst_at": "4679_f6",
+      "bones": [
+        "pelvis"
+      ]
+    },
+    {
+      "tri": "P1:147-148-162",
+      "hits": 51,
+      "max_dihedral_deg": 179.8,
+      "max_aspect": 7.35,
+      "min_vnorm_dot": -0.875,
+      "worst_at": "4626_f19",
+      "bones": [
+        "neck",
+        "upper_arm_L"
+      ]
+    },
+    {
+      "tri": "P1:164-165-180",
+      "hits": 31,
+      "max_dihedral_deg": 179.8,
+      "max_aspect": 10.79,
+      "min_vnorm_dot": -0.986,
+      "worst_at": "4626_f36",
+      "bones": [
+        "neck"
+      ]
+    },
+    {
+      "tri": "P1:148-149-162",
+      "hits": 19,
+      "max_dihedral_deg": 179.8,
+      "max_aspect": 9.03,
+      "min_vnorm_dot": -0.962,
+      "worst_at": "4626_f19",
+      "bones": [
+        "neck"
+      ]
+    },
+    {
+      "tri": "P1:319-6-5",
+      "hits": 12,
+      "max_dihedral_deg": 179.8,
+      "max_aspect": 3.94,
+      "min_vnorm_dot": -0.801,
+      "worst_at": "4626_f36",
+      "bones": [
+        "pelvis",
+        "thigh_L"
+      ]
+    },
+    {
+      "tri": "P1:318-319-5",
+      "hits": 11,
+      "max_dihedral_deg": 179.8,
+      "max_aspect": 1.55,
+      "min_vnorm_dot": 0.087,
+      "worst_at": "4626_f36",
+      "bones": [
+        "pelvis",
+        "thigh_L"
+      ]
+    },
+    {
+      "tri": "P2:161-162-178",
+      "hits": 69,
+      "max_dihedral_deg": 179.7,
+      "max_aspect": 5.18,
+      "min_vnorm_dot": -0.995,
+      "worst_at": "4626_f29",
+      "bones": [
+        "neck"
+      ]
+    },
+    {
+      "tri": "P2:162-179-178",
+      "hits": 69,
+      "max_dihedral_deg": 179.7,
+      "max_aspect": 2.56,
+      "min_vnorm_dot": -0.734,
+      "worst_at": "4626_f29",
+      "bones": [
+        "neck"
+      ]
+    },
+    {
+      "tri": "P2:773-784-783",
+      "hits": 69,
+      "max_dihedral_deg": 179.7,
+      "max_aspect": 11.48,
+      "min_vnorm_dot": 0.262,
+      "worst_at": "4626_f19",
+      "bones": [
+        "fingers_L",
+        "hand_L"
+      ]
+    },
+    {
+      "tri": "P2:773-783-826",
+      "hits": 69,
+      "max_dihedral_deg": 179.7,
+      "max_aspect": 11.09,
+      "min_vnorm_dot": -0.97,
+      "worst_at": "4626_f19",
+      "bones": [
+        "fingers_L",
+        "hand_L",
+        "thumb_01_L"
+      ]
+    },
+    {
+      "tri": "P2:368-369-359",
+      "hits": 57,
+      "max_dihedral_deg": 179.7,
+      "max_aspect": 4.99,
+      "min_vnorm_dot": -0.382,
+      "worst_at": "4607_f15",
+      "bones": [
+        "shin_L",
+        "thigh_L"
+      ]
+    }
+  ]
+}
