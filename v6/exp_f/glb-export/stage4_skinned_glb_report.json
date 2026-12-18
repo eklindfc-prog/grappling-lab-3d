@@ -1,0 +1,134 @@
+{
+  "stage": "Stage 4 Mobile Skinned GLB Export & Binary LBS Verification (v2)",
+  "status": "NEEDS_CHANGES",
+  "combined_bytes": 1694616,
+  "combined_mib": 1.6161,
+  "within_2_mib_budget": true,
+  "overall": {
+    "src_max_m": 6.400151253456822e-08,
+    "bone_rms_m": 0.000837333503868386,
+    "bone_max_m": 0.009477268721055827,
+    "bone_pair_max_m": 0.00413962979808459,
+    "deformed_skin_rms_m": 0.020560782892537814,
+    "deformed_skin_max_m": 0.065424182068649,
+    "deformed_skin_pair_max_m": 0.01902448378744484,
+    "branches": {
+      "4607_end_vs_4626_start": {
+        "source_m": 0.0,
+        "bone_m": 0.0,
+        "deformed_skin_m": 0.0,
+        "bone_ori_deg": 6.361109362927035e-15
+      },
+      "4607_end_vs_4679_start": {
+        "source_m": 0.0,
+        "bone_m": 0.0,
+        "deformed_skin_m": 0.0,
+        "bone_ori_deg": 6.361109362927035e-15
+      }
+    }
+  },
+  "clips": [
+    {
+      "file": "skinned_pilot_4607_back_to_pre_web.glb",
+      "bytes": 552000,
+      "sha256": "b05dde41008f36a1e3b7777709622a874f85c8bef169e12dd7e56539c023faaf",
+      "skins_count": 2,
+      "joints_per_skin": [
+        42,
+        42
+      ],
+      "has_joints0_weights0": true,
+      "weight_sum_violations": 0,
+      "rest_vertex_match_max_err_m": 0.0,
+      "materials_count": 6,
+      "images_count": 0,
+      "extensions_required": [],
+      "triangle_count": 4204,
+      "animation_clips_raw": 50,
+      "unique_animation_channels": 298,
+      "duration_s": 0.6,
+      "expected_duration_s": 0.6,
+      "source_markers_checked": 184,
+      "max_source_marker_error_m": 3.221828168235072e-08,
+      "bone_landmarks_checked": 184,
+      "bone_rms_m": 0.0006813976971588201,
+      "bone_max_m": 0.0036831136616574975,
+      "skin_landmarks_checked": 184,
+      "skin_rms_m": 0.020905095722052697,
+      "skin_max_m": 0.065424182068649,
+      "close_pairs_checked": 60,
+      "bone_max_close_pair_delta_m": 1.1414908544504776e-06,
+      "skin_max_close_pair_delta_m": 0.01732288805639763
+    },
+    {
+      "file": "skinned_pilot_4626_to_spider_web.glb",
+      "bytes": 635236,
+      "sha256": "271b20c6b0f7cd4ae5c216785cf312e4780cd54efabf398abf328ff892466d2a",
+      "skins_count": 2,
+      "joints_per_skin": [
+        42,
+        42
+      ],
+      "has_joints0_weights0": true,
+      "weight_sum_violations": 0,
+      "rest_vertex_match_max_err_m": 0.0,
+      "materials_count": 6,
+      "images_count": 0,
+      "extensions_required": [],
+      "triangle_count": 4204,
+      "animation_clips_raw": 50,
+      "unique_animation_channels": 298,
+      "duration_s": 1.2,
+      "expected_duration_s": 1.2,
+      "source_markers_checked": 322,
+      "max_source_marker_error_m": 6.400151253456822e-08,
+      "bone_landmarks_checked": 322,
+      "bone_rms_m": 0.0010010342829184348,
+      "bone_max_m": 0.009477268721055827,
+      "skin_landmarks_checked": 322,
+      "skin_rms_m": 0.02027804233308547,
+      "skin_max_m": 0.06385203781912657,
+      "close_pairs_checked": 89,
+      "bone_max_close_pair_delta_m": 0.00413962979808459,
+      "skin_max_close_pair_delta_m": 0.01902448378744484
+    },
+    {
+      "file": "skinned_pilot_4679_trap_far_arm.glb",
+      "bytes": 507380,
+      "sha256": "f03ea37c38dc5ea34b9aa1ae4e3fbf94473744c0b32212252df53806ca7fbd40",
+      "skins_count": 2,
+      "joints_per_skin": [
+        42,
+        42
+      ],
+      "has_joints0_weights0": true,
+      "weight_sum_violations": 0,
+      "rest_vertex_match_max_err_m": 0.0,
+      "materials_count": 6,
+      "images_count": 0,
+      "extensions_required": [],
+      "triangle_count": 4204,
+      "animation_clips_raw": 50,
+      "unique_animation_channels": 298,
+      "duration_s": 0.4,
+      "expected_duration_s": 0.4,
+      "source_markers_checked": 138,
+      "max_source_marker_error_m": 3.176362772239187e-08,
+      "bone_landmarks_checked": 138,
+      "bone_rms_m": 0.000560976772539818,
+      "bone_max_m": 0.0031251437441144766,
+      "skin_landmarks_checked": 138,
+      "skin_rms_m": 0.020752156430336507,
+      "skin_max_m": 0.06385203781912657,
+      "close_pairs_checked": 27,
+      "bone_max_close_pair_delta_m": 0.000963515054441838,
+      "skin_max_close_pair_delta_m": 0.009113198343210185
+    }
+  ],
+  "provenance": {
+    "generated_utc": "2026-12-18T10:47:29.326212+00:00",
+    "blender": "5.3.1",
+    "input_blend_sha256": "9b2c3da437f659b09f441ebbd407dd5e042e6d2b345d1a8b9ebad600103d823a",
+    "input_verified_untouched": true
+  }
+}

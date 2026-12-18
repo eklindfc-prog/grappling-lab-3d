@@ -1,0 +1,461 @@
+[
+  {
+    "pose": "neutral",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 4,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 0,
+      "volume_m3": 0.05980191023450157,
+      "edge_failures": 0,
+      "volume_ratio": 1.0
+    }
+  },
+  {
+    "pose": "lowerarm_l_X_45",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 4,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 0,
+      "volume_m3": 0.059694819691543104,
+      "edge_failures": 0,
+      "volume_ratio": 0.998209245448205
+    }
+  },
+  {
+    "pose": "lowerarm_l_X_90",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 9,
+      "volume_m3": null,
+      "edge_failures": 1,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 8,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "lowerarm_l_X_120",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 122,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 115,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "lowerarm_l_Z_45",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 4,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 0,
+      "volume_m3": 0.05976072786893349,
+      "edge_failures": 0,
+      "volume_ratio": 0.9993113536773893
+    }
+  },
+  {
+    "pose": "lowerarm_l_Z_90",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 4,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 0,
+      "volume_m3": 0.05960978761966132,
+      "edge_failures": 0,
+      "volume_ratio": 0.9967873498674727
+    }
+  },
+  {
+    "pose": "lowerarm_l_Z_120",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 4,
+      "volume_m3": null,
+      "edge_failures": 1,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 0,
+      "volume_m3": 0.059490772076775174,
+      "edge_failures": 1,
+      "volume_ratio": 0.9947971869710126
+    }
+  },
+  {
+    "pose": "lowerarm_r_X_45",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 4,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 0,
+      "volume_m3": 0.05969483578502283,
+      "edge_failures": 0,
+      "volume_ratio": 0.9982095145613432
+    }
+  },
+  {
+    "pose": "lowerarm_r_X_90",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 9,
+      "volume_m3": null,
+      "edge_failures": 1,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 8,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "lowerarm_r_X_120",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 122,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 115,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "lowerarm_r_Z_45",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 4,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 0,
+      "volume_m3": 0.059709406938638084,
+      "edge_failures": 0,
+      "volume_ratio": 0.998453171554207
+    }
+  },
+  {
+    "pose": "lowerarm_r_Z_90",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 64,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 60,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "lowerarm_r_Z_120",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 4,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 0,
+      "volume_m3": 0.059427756249488144,
+      "edge_failures": 0,
+      "volume_ratio": 0.9937434442554384
+    }
+  },
+  {
+    "pose": "calf_l_X_45",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 4,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 0,
+      "volume_m3": 0.05974257323440401,
+      "edge_failures": 0,
+      "volume_ratio": 0.9990077741686698
+    }
+  },
+  {
+    "pose": "calf_l_X_90",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 11,
+      "volume_m3": null,
+      "edge_failures": 1,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 15,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "calf_l_X_120",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 26,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 24,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "calf_l_Z_45",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 46,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 42,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "calf_l_Z_90",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 84,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 80,
+      "volume_m3": null,
+      "edge_failures": 1,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "calf_l_Z_120",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 88,
+      "volume_m3": null,
+      "edge_failures": 2,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 96,
+      "volume_m3": null,
+      "edge_failures": 1,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "calf_r_X_45",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 4,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 0,
+      "volume_m3": 0.059747528471450324,
+      "edge_failures": 0,
+      "volume_ratio": 0.9990906350175438
+    }
+  },
+  {
+    "pose": "calf_r_X_90",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 11,
+      "volume_m3": null,
+      "edge_failures": 1,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 15,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "calf_r_X_120",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 28,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 26,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "calf_r_Z_45",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 4,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 0,
+      "volume_m3": 0.05967415960590023,
+      "edge_failures": 0,
+      "volume_ratio": 0.9978637701019852
+    }
+  },
+  {
+    "pose": "calf_r_Z_90",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 4,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 0,
+      "volume_m3": 0.0594332808173024,
+      "edge_failures": 0,
+      "volume_ratio": 0.993835825381603
+    }
+  },
+  {
+    "pose": "calf_r_Z_120",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 17,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 13,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "combined_60_60_45",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 9,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 5,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    }
+  },
+  {
+    "pose": "combined_90_90_60",
+    "visual": {
+      "unmatched": 42,
+      "intersections": 32,
+      "volume_m3": null,
+      "edge_failures": 2,
+      "volume_ratio": null
+    },
+    "proxy": {
+      "unmatched": 0,
+      "intersections": 39,
+      "volume_m3": null,
+      "edge_failures": 0,
+      "volume_ratio": null
+    }
+  }
+]

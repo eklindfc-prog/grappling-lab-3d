@@ -1,0 +1,17 @@
+# Binary Blender scenes stay local (too large, not readable by Playground)
+*.blend
+*.blend1
+*.zip
+# Regenerable 10 MB runtime references
+runtime-reference.json
+# Individual render views (sheets are kept)
+renders/*.png
+!renders/*sheet*.png
+__pycache__/
+*.log
+v6/*/glb/
+v6/verify_*/
+**/anchor-map.json
+!v6/exp_h/anchor-map.json
+!v6/exp_g2/anchor-map.json
+node_modules/

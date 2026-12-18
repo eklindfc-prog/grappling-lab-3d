@@ -1,0 +1,15 @@
+{
+ "cap_mm": 40.0,
+ "players": {
+  "P1": {
+   "moved_vertices": 683,
+   "max_mm": 14.768,
+   "mean_mm": 2.894
+  },
+  "P2": {
+   "moved_vertices": 695,
+   "max_mm": 16.416,
+   "mean_mm": 3.239
+  }
+ }
+}

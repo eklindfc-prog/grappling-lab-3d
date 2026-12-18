@@ -1,0 +1,176 @@
+{
+  "status": "CONTACT_PROXY_LOCAL_FIX_APPLIED_NOT_V6_APPROVED",
+  "blender_version": "5.3.1",
+  "input_blend": "C:\\Users\\Linus\\GrappleMap-Neon-Lab\\stage4-continuation-20261218\\male1591\\input\\red\\male1591_improve_candidate.blend",
+  "output_blend": "C:\\Users\\Linus\\GrappleMap-Neon-Lab\\stage4-continuation-20261218\\male1591\\fixed\\red\\male1591_improve_candidate.blend",
+  "pose_count": 27,
+  "visual_mesh_sha256_before": "02e2e7af9410d745f4a3b9f650c87e1299d04ccd236da45bfc3246873d907d2b",
+  "visual_mesh_sha256_after": "02e2e7af9410d745f4a3b9f650c87e1299d04ccd236da45bfc3246873d907d2b",
+  "proxy_weights_after": {
+    "vertices": 3777,
+    "without_deform_weight": 0,
+    "over_four_influences": 0,
+    "non_normalized": 0,
+    "nonfinite": 0,
+    "max_influences": 4
+  },
+  "proxy_neutral_after": {
+    "unmatched": 0,
+    "intersections": 0,
+    "volume_m3": 0.05980191023450157,
+    "edge_failures": 0,
+    "volume_ratio": 1.0
+  },
+  "optimization": {
+    "moved_vertices": 0,
+    "max_surface_deviation_vs_orig_proxy_mm": 0.0,
+    "max_vertex_shift_vs_orig_proxy_mm": 0.0,
+    "head_protected_vertices": 552,
+    "final_anatomical_score": [
+      0,
+      54,
+      90,
+      280
+    ],
+    "final_anatomical_metrics": {
+      "anat_edge_failures": 0,
+      "anat_le90_local_crease_hits": 54,
+      "anat_le90_total_hits": 90,
+      "anat_120_total_hits": 280
+    },
+    "optimization_history": [
+      {
+        "stage": "baseline_anatomical",
+        "score": [
+          6,
+          29,
+          57,
+          282
+        ],
+        "metrics": {
+          "anat_edge_failures": 6,
+          "anat_le90_local_crease_hits": 29,
+          "anat_le90_total_hits": 57,
+          "anat_120_total_hits": 282
+        }
+      },
+      {
+        "stage": "phaseA_calf_l_sharpen_1.50",
+        "vertices_touched": 25,
+        "score": [
+          4,
+          37,
+          73,
+          284
+        ],
+        "metrics": {
+          "anat_edge_failures": 4,
+          "anat_le90_local_crease_hits": 37,
+          "anat_le90_total_hits": 73,
+          "anat_120_total_hits": 284
+        }
+      },
+      {
+        "stage": "phaseA_calf_r_sharpen_1.50",
+        "vertices_touched": 25,
+        "score": [
+          3,
+          45,
+          81,
+          286
+        ],
+        "metrics": {
+          "anat_edge_failures": 3,
+          "anat_le90_local_crease_hits": 45,
+          "anat_le90_total_hits": 81,
+          "anat_120_total_hits": 286
+        }
+      },
+      {
+        "stage": "phaseA_lowerarm_l_sharpen_1.15",
+        "vertices_touched": 23,
+        "score": [
+          2,
+          48,
+          84,
+          283
+        ],
+        "metrics": {
+          "anat_edge_failures": 2,
+          "anat_le90_local_crease_hits": 48,
+          "anat_le90_total_hits": 84,
+          "anat_120_total_hits": 283
+        }
+      },
+      {
+        "stage": "phaseA_lowerarm_r_sharpen_1.15",
+        "vertices_touched": 23,
+        "score": [
+          0,
+          54,
+          90,
+          280
+        ],
+        "metrics": {
+          "anat_edge_failures": 0,
+          "anat_le90_local_crease_hits": 54,
+          "anat_le90_total_hits": 90,
+          "anat_120_total_hits": 280
+        }
+      }
+    ]
+  },
+  "suite_summary_before": {
+    "anatomical_plausible": {
+      "poses": 15,
+      "poses_with_intersections": 10,
+      "poses_with_edge_failures": 5,
+      "total_intersections": 339,
+      "total_local_joint_crease_hits": 83,
+      "total_same_limb_deep_flexion_hits": 82,
+      "total_distal_cross_body_hits": 174,
+      "total_edge_failures": 6
+    },
+    "extreme_or_non_anatomical_stress": {
+      "poses": 12,
+      "poses_with_intersections": 5,
+      "poses_with_edge_failures": 2,
+      "total_intersections": 279,
+      "total_local_joint_crease_hits": 17,
+      "total_same_limb_deep_flexion_hits": 0,
+      "total_distal_cross_body_hits": 262,
+      "total_edge_failures": 3
+    }
+  },
+  "suite_summary_after": {
+    "anatomical_plausible": {
+      "poses": 15,
+      "poses_with_intersections": 10,
+      "poses_with_edge_failures": 0,
+      "total_intersections": 370,
+      "total_local_joint_crease_hits": 105,
+      "total_same_limb_deep_flexion_hits": 91,
+      "total_distal_cross_body_hits": 174,
+      "total_edge_failures": 0
+    },
+    "extreme_or_non_anatomical_stress": {
+      "poses": 12,
+      "poses_with_intersections": 5,
+      "poses_with_edge_failures": 3,
+      "total_intersections": 291,
+      "total_local_joint_crease_hits": 22,
+      "total_same_limb_deep_flexion_hits": 7,
+      "total_distal_cross_body_hits": 262,
+      "total_edge_failures": 3
+    }
+  },
+  "glb_export": {
+    "contact_proxy_glb": "C:\\Users\\Linus\\GrappleMap-Neon-Lab\\stage4-continuation-20261218\\male1591\\fixed\\red\\male1591_improve_contact_proxy.glb",
+    "contact_proxy_glb_bytes": 290432,
+    "contact_proxy_glb_sha256": "2939959225264c223c71ce05a4fa41b0a7dbb3ab2e736e51fbba6a2b036979f8",
+    "contact_proxy_root_lift": {
+      "lifted": true,
+      "reason": "Moved identity-parented skinned mesh node to scene root."
+    }
+  }
+}
