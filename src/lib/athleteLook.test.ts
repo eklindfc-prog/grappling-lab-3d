@@ -182,3 +182,25 @@ describe('v6/exp_i/offsets_i4.json & exp_i4 verified artifacts', () => {
     assert.ok(delta.maxDepthDeltaMm < 0, 'exp_i4 must reduce max depth vs exp_h5');
   });
 });
+
+describe('j10 review assets', () => {
+  it('ships the verified clips and measured contact report', () => {
+    const dir = path.resolve('v6/exp_j10');
+    const read = (file: string) => JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+    const gate = summarizeGateReport(read('j10-gate.json'));
+    assert.equal(gate.total, 18);
+    assert.equal(gate.passed, gate.total);
+    const audit = read('glb/runtime-native-480hz-volume-audit.json');
+    assert.equal(audit.status, 'FULLMESH_AUDIT_PASS');
+    const clips = fs.readdirSync(path.join(dir, 'glb')).filter(name => name.endsWith('.glb'));
+    assert.equal(clips.length, 3);
+    const bytes = clips.reduce((sum, name) => sum + fs.statSync(path.join(dir, 'glb', name)).size, 0);
+    assert.ok(bytes <= 2097152);
+    const contact = read('contact.json');
+    assert.ok(contact.before.max_depth_mm < 45 && contact.before.mean_depth_mm < 7.5);
+    for (const [clip, frames] of Object.entries(contact.before_detail)) {
+      assert.ok(clips.some(name => name.startsWith('skinned_pilot_' + clip + '_')));
+      assert.ok(Array.isArray(frames) && frames.length > 0);
+    }
+  });
+});

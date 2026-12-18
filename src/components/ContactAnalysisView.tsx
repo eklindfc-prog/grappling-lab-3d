@@ -31,10 +31,13 @@ export function ContactAnalysisView({
 
   const baselineReport = labData.contactBaseline;
   const h5Report = labData.contactH5;
-  const i4Report = labData.contactI4;
-  const latestReport = i4Report ?? h5Report;
-  const latestLabel = i4Report ? 'exp_i4' : 'exp_h5';
-  const latestCandidate: CandidateId = i4Report ? 'exp_i4' : 'exp_h5';
+  const [comparison, setComparison] = useState<'exp_j10' | 'exp_i4'>(
+    labData.contactJ10 ? 'exp_j10' : 'exp_i4',
+  );
+  const comparisonReport = comparison === 'exp_j10' ? labData.contactJ10 : labData.contactI4;
+  const latestReport = comparisonReport ?? h5Report;
+  const latestLabel = comparisonReport ? comparison : 'exp_h5';
+  const latestCandidate: CandidateId = comparisonReport ? comparison : 'exp_h5';
 
   const deltaVsBase = useMemo(() => {
     if (!baselineReport || !latestReport) return null;
@@ -42,14 +45,14 @@ export function ContactAnalysisView({
   }, [baselineReport, latestReport]);
 
   const deltaVsH5 = useMemo(() => {
-    if (!h5Report || !i4Report) return null;
-    return computeContactDelta(h5Report.before, i4Report.before);
-  }, [h5Report, i4Report]);
+    if (!h5Report || !comparisonReport) return null;
+    return computeContactDelta(h5Report.before, comparisonReport.before);
+  }, [h5Report, comparisonReport]);
 
   const baseFrames = baselineReport?.before_detail[clipId] ?? [];
   const h5Frames = h5Report?.before_detail[clipId] ?? [];
-  const i4Frames = i4Report?.before_detail[clipId] ?? [];
-  const primaryFrames = i4Frames.length > 0 ? i4Frames : h5Frames;
+  const comparisonFrames = comparisonReport?.before_detail[clipId] ?? [];
+  const primaryFrames = comparisonFrames.length > 0 ? comparisonFrames : h5Frames;
 
   const safeIdx = Math.max(0, Math.min(primaryFrames.length - 1, selectedFrameIdx));
   const activeBase = baseFrames[safeIdx] ?? null;
@@ -66,11 +69,11 @@ export function ContactAnalysisView({
   const innerW = chartW - padL - padR;
   const innerH = chartH - padT - padB;
 
-  const { maxVal, basePoints, h5Points, i4Points, primaryPoints, yTicks } = useMemo(() => {
+  const { maxVal, basePoints, h5Points, comparisonPoints, primaryPoints, yTicks } = useMemo(() => {
     const vals: number[] = [];
     for (const f of baseFrames) vals.push(extractMetric(f, metric));
     for (const f of h5Frames) vals.push(extractMetric(f, metric));
-    for (const f of i4Frames) vals.push(extractMetric(f, metric));
+    for (const f of comparisonFrames) vals.push(extractMetric(f, metric));
     const rawMax = Math.max(10, ...vals);
     const niceMax = Math.ceil(rawMax / 10) * 10;
 
@@ -89,17 +92,17 @@ export function ContactAnalysisView({
 
     const bPts = toPts(baseFrames);
     const hPts = toPts(h5Frames);
-    const iPts = toPts(i4Frames);
+    const iPts = toPts(comparisonFrames);
 
     return {
       maxVal: niceMax,
       basePoints: bPts,
       h5Points: hPts,
-      i4Points: iPts,
+      comparisonPoints: iPts,
       primaryPoints: iPts.length > 0 ? iPts : hPts,
       yTicks: [0, niceMax * 0.25, niceMax * 0.5, niceMax * 0.75, niceMax],
     };
-  }, [baseFrames, h5Frames, i4Frames, metric, innerW, innerH]);
+  }, [baseFrames, h5Frames, comparisonFrames, metric, innerW, innerH]);
 
   const metricUnit =
     metric === 'maxDepth' ? 'mm' : metric === 'penetratingVerts' ? 'verts' : 'tri pairs';
@@ -128,13 +131,22 @@ export function ContactAnalysisView({
             </h1>
             <p className="text-sm text-[#9ba5b4] max-w-2xl">
               Per-frame 3-ray parity penetration progression from exp_g2 baseline through exp_h5
-              contact morphs to verified exp_i4 rest-space taper, paired with Stage 4E headroom
+              contact morphs to {latestLabel}, paired with Stage 4E headroom
               diagnostics.
             </p>
           </div>
 
+          <select
+            aria-label="Contact comparison"
+            className="min-h-[44px] rounded-lg border border-white/10 bg-[#161b22] px-3 text-sm"
+            value={comparison}
+            onChange={(e) => setComparison(e.target.value === 'exp_j10' ? 'exp_j10' : 'exp_i4')}
+          >
+            {labData.contactJ10 && <option value="exp_j10">exp_j10</option>}
+            {labData.contactI4 && <option value="exp_i4">exp_i4</option>}
+          </select>
           <div
-            className="inline-flex items-center rounded-lg bg-[#161b22] p-1 border border-white/10"
+            className="inline-flex flex-wrap items-center rounded-lg bg-[#161b22] p-1 border border-white/10"
             role="group"
             aria-label="Select clip"
           >
@@ -219,7 +231,7 @@ export function ContactAnalysisView({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5">
               <h2 className="text-base font-semibold text-[#f3f5f8]">
-                Clip {clipId} Frame Curve · exp_g2 vs exp_h5 vs exp_i4
+                Clip {clipId} Frame Curve · exp_g2 vs exp_h5 vs {latestLabel}
               </h2>
               <div className="flex flex-wrap items-center gap-4 text-xs text-[#9ba5b4]">
                 <span className="inline-flex items-center gap-1.5">
@@ -230,10 +242,10 @@ export function ContactAnalysisView({
                   <span className="inline-block h-0.5 w-4 bg-[#3b82f6]" aria-hidden="true" />
                   <span>exp_h5 contact morphs</span>
                 </span>
-                {i4Points.length > 0 && (
+                {comparisonPoints.length > 0 && (
                   <span className="inline-flex items-center gap-1.5">
                     <span className="inline-block h-0.5 w-4 bg-[#10b981]" aria-hidden="true" />
-                    <span>exp_i4 verified (18/18)</span>
+                    <span>{latestLabel} verified (18/18)</span>
                   </span>
                 )}
               </div>
@@ -340,26 +352,26 @@ export function ContactAnalysisView({
                 <polyline
                   fill="none"
                   stroke="#3b82f6"
-                  strokeWidth={i4Points.length > 0 ? 1.8 : 2.5}
-                  strokeOpacity={i4Points.length > 0 ? 0.78 : 1}
+                  strokeWidth={comparisonPoints.length > 0 ? 1.8 : 2.5}
+                  strokeOpacity={comparisonPoints.length > 0 ? 0.78 : 1}
                   points={h5Points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
                 />
               )}
 
-              {/* i4 polyline (verified latest) */}
-              {i4Points.length > 1 && (
+              {/* Comparison polyline (verified latest) */}
+              {comparisonPoints.length > 1 && (
                 <polyline
                   fill="none"
                   stroke="#10b981"
                   strokeWidth={2.6}
-                  points={i4Points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
+                  points={comparisonPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
                 />
               )}
 
               {/* Interactive frame nodes & keyframe markers */}
               {primaryPoints.map((pt, i) => {
                 const isSelected = i === safeIdx;
-                const nodeColor = i4Points.length > 0 ? '#10b981' : '#3b82f6';
+                const nodeColor = comparisonPoints.length > 0 ? '#10b981' : '#3b82f6';
                 return (
                   <g key={pt.frame}>
                     {pt.kf && (
@@ -419,11 +431,11 @@ export function ContactAnalysisView({
                       </span>
                     </>
                   )}
-                  {i4Report && (
+                  {comparisonReport && (
                     <>
                       <span aria-hidden="true">→</span>
                       <span className="text-emerald-400">
-                        exp_i4: {extractMetric(activePrimary, metric).toFixed(1)} {metricUnit}
+                        {latestLabel}: {extractMetric(activePrimary, metric).toFixed(1)} {metricUnit}
                       </span>
                     </>
                   )}

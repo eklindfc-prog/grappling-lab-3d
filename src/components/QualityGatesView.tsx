@@ -12,8 +12,8 @@ type GateFilter = 'all' | 'passed' | 'failed';
 
 export function QualityGatesView({ labData, onInspectCandidate }: QualityGatesViewProps) {
   const [selectedCandidate, setSelectedCandidate] = useState<
-    'exp_i4' | 'exp_h5' | 'exp_g2' | 'exp_g'
-  >('exp_i4');
+    'exp_j10' | 'exp_i4' | 'exp_h5' | 'exp_g2' | 'exp_g'
+  >('exp_j10');
   const [gateFilter, setGateFilter] = useState<GateFilter>('all');
 
   const bundle = labData.candidates[selectedCandidate];
@@ -45,12 +45,13 @@ export function QualityGatesView({ labData, onInspectCandidate }: QualityGatesVi
 
           <div className="flex flex-wrap items-center gap-2">
             <div
-              className="inline-flex items-center rounded-lg bg-[#161b22] p-1 border border-white/10"
+              className="inline-flex flex-wrap items-center rounded-lg bg-[#161b22] p-1 border border-white/10"
               role="group"
               aria-label="Select candidate report"
             >
               {(
                 [
+                  ['exp_j10', 'exp_j10 (18/18)'],
                   ['exp_i4', 'exp_i4 (18/18)'],
                   ['exp_h5', 'exp_h5'],
                   ['exp_g2', 'exp_g2'],
@@ -115,7 +116,7 @@ export function QualityGatesView({ labData, onInspectCandidate }: QualityGatesVi
             <div className="text-xs font-mono tabular-nums text-[#8a94a6]">
               {bundle.audit480Hz
                 ? `${bundle.audit480Hz.frames.toLocaleString()} frames · ${(bundle.audit480Hz.maxBlenderErrorM * 1e6).toFixed(2)} µm match`
-                : 'Available on exp_g2, exp_h5 & exp_i4'}
+                : 'Available on exp_g2, exp_h5, exp_i4 & exp_j10'}
             </div>
           </div>
 
@@ -138,7 +139,7 @@ export function QualityGatesView({ labData, onInspectCandidate }: QualityGatesVi
             </h2>
 
             <div
-              className="inline-flex items-center rounded-lg bg-[#161b22] p-1 border border-white/10"
+              className="inline-flex flex-wrap items-center rounded-lg bg-[#161b22] p-1 border border-white/10"
               role="group"
               aria-label="Filter quality gates"
             >
@@ -293,7 +294,7 @@ export function QualityGatesView({ labData, onInspectCandidate }: QualityGatesVi
                     <td className="px-4 py-3">538</td>
                     <td className="px-4 py-3">1.60 MiB</td>
                   </tr>
-                  {(['exp_g', 'exp_g2', 'exp_h5', 'exp_i4'] as const).map((cid) => {
+                  {(['exp_g', 'exp_g2', 'exp_h5', 'exp_i4', 'exp_j10'] as const).map((cid) => {
                     const c = labData.candidates[cid];
                     const s = summarizeGateReport(c.gateReport);
                     return (

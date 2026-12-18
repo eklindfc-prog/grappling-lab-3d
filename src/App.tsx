@@ -20,7 +20,7 @@ export function App() {
 
   // Shared 3D inspection state
   const [datasetMode, setDatasetMode] = useState<DatasetMode>('v6');
-  const [candidateId, setCandidateId] = useState<CandidateId>('exp_i4');
+  const [candidateId, setCandidateId] = useState<CandidateId>('exp_j10');
   const [clipId, setClipId] = useState<ClipId>('4626');
   const [maleVariantId, setMaleVariantId] = useState<Male1591VariantId>('pareto_blue');
   const [frame, setFrame] = useState<number>(19);
@@ -48,7 +48,7 @@ export function App() {
   }, [fetchLabData]);
 
   const handleJumpToFrame = useCallback(
-    (targetClip: ClipId, targetFrame: number, targetCandidate: CandidateId = 'exp_i4') => {
+    (targetClip: ClipId, targetFrame: number, targetCandidate: CandidateId = 'exp_j10') => {
       setDatasetMode('v6');
       setCandidateId(targetCandidate);
       setClipId(targetClip);

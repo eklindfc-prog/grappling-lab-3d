@@ -124,6 +124,15 @@ function buildLabData(): LabDataResponse {
   if (cachedLabData) return cachedLabData;
 
   const candidates: Record<CandidateId, CandidateAssetBundle> = {
+    exp_j10: buildCandidateBundle(
+      'exp_j10',
+      'V6 exp_j10 (18/18 Verified)',
+      'Measured contact after shoulder and neck corrections · 60.6 vertices/frame, 44.18 mm peak, 7.07 mm mean.',
+      'v6/exp_j10/glb',
+      'v6/exp_j10/j10-gate.json',
+      'v6/exp_j10/glb/runtime-native-480hz-volume-audit.json',
+      'v6/exp_j10/glb/threejs_validation_report.json',
+    ),
     exp_i4: buildCandidateBundle(
       'exp_i4',
       'V6 exp_i4 (18/18 Verified)',
@@ -233,6 +242,14 @@ function buildLabData(): LabDataResponse {
 
   const renderSheets: RenderSheetEntry[] = [
     {
+      id: 'v6_j10',
+      title: 'V6 exp_j10 shoulder review',
+      subtitle: '4626 frame 19 above and 4607 frame 3 below. Right column isolates P1.',
+      category: 'V6 Comparison',
+      url: '/repo-assets/v6/exp_j10/review.png',
+      bytes: fileSizeSafe('v6/exp_j10/review.png'),
+    },
+    {
       id: 'v6_h5_vs_i4',
       title: 'V6 exp_h5 vs exp_i4 Anatomy & Contact Pass',
       subtitle: 'Top row: exp_h5 contact morphs · Bottom row: exp_i4 (18/18 gate PASS, 72.8 verts/frame, 54.1 mm max depth)',
@@ -295,6 +312,7 @@ function buildLabData(): LabDataResponse {
     male1591,
     contactBaseline: readJsonSafe<ContactReportRaw>('v6/exp_h/contact-baseline.json'),
     contactH5: readJsonSafe<ContactReportRaw>('v6/exp_h/contact-h5.json'),
+    contactJ10: readJsonSafe<ContactReportRaw>('v6/exp_j10/contact.json'),
     contactI4: readJsonSafe<ContactReportRaw>('v6/exp_i4/contact-i4.json'),
     vertexSummaries: {
       P1: p1Raw ? summarizeVertexRecords('P1', p1Raw, 8) : null,

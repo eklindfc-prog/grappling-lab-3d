@@ -778,7 +778,7 @@ export function Viewport3D({
         datasetMode: curMode,
         candidateId: curCandidate,
       } = stateRef.current;
-      const allowPreviewOffsets = curMode === 'v6' && curPreview && curCandidate !== 'exp_i4';
+      const allowPreviewOffsets = curMode === 'v6' && curPreview && curCandidate !== 'exp_i4' && curCandidate !== 'exp_j10';
 
       modelGroup.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
@@ -1206,9 +1206,9 @@ export function Viewport3D({
     [frame, activeClip.keyframes, onFrameChange],
   );
 
-  // Live contact metrics for current frame (i4 vs h5 vs baseline)
+  // Live contact metrics for current frame (selected candidate)
   const activeContactReport =
-    candidateId === 'exp_i4'
+    candidateId === 'exp_j10' ? labData.contactJ10 : candidateId === 'exp_i4'
       ? (labData.contactI4 ?? labData.contactH5)
       : candidateId === 'exp_h5'
         ? labData.contactH5
@@ -1218,7 +1218,7 @@ export function Viewport3D({
     datasetMode === 'v6' ? getFrameContact(activeContactReport, clipId, frame) : null;
 
   const isLightMat = sceneTheme === 'lightMat';
-  const offsetsBakedInCandidate = candidateId === 'exp_i4';
+  const offsetsBakedInCandidate = candidateId === 'exp_i4' || candidateId === 'exp_j10';
 
   const focusRing =
     'focus-visible:outline-2 focus-visible:outline-[#3b82f6] focus-visible:outline-offset-2';
@@ -1443,6 +1443,7 @@ export function Viewport3D({
                     onChange={(e) => onCandidateChange(e.target.value as CandidateId)}
                     className={`min-h-[44px] rounded-lg border border-white/12 bg-[#0d1117] px-3 text-xs font-medium text-[#f3f5f8] focus:border-[#3b82f6] ${focusRing}`}
                   >
+                    <option value="exp_j10">exp_j10 (18/18 Verified)</option>
                     <option value="exp_i4">exp_i4 (18/18 Verified)</option>
                     <option value="exp_h5">exp_h5 (Contact Morphs)</option>
                     <option value="exp_g2">exp_g2 (Seam &amp; Kit)</option>
@@ -1608,7 +1609,7 @@ export function Viewport3D({
                     disabled={!overlayData?.offsetsAvailable || offsetsBakedInCandidate}
                     title={
                       offsetsBakedInCandidate
-                        ? 'exp_i4 GLB already includes offsets_i4.json'
+                        ? 'This GLB already includes offsets_i4.json'
                         : 'Preview offsets_i4.json on this candidate'
                     }
                     className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 ${focusRing} ${

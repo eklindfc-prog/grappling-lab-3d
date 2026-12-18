@@ -1,5 +1,5 @@
 export type ClipId = '4607' | '4626' | '4679';
-export type CandidateId = 'exp_i4' | 'exp_h5' | 'exp_g2' | 'exp_g' | 'exp_f';
+export type CandidateId = 'exp_j10' | 'exp_i4' | 'exp_h5' | 'exp_g2' | 'exp_g' | 'exp_f';
 export type Male1591VariantId =
   | 'pareto_blue'
   | 'pareto_red'
@@ -208,6 +208,7 @@ export interface LabDataResponse {
   male1591: Male1591AssetEntry[];
   contactBaseline: ContactReportRaw | null;
   contactH5: ContactReportRaw | null;
+  contactJ10: ContactReportRaw | null;
   contactI4: ContactReportRaw | null;
   vertexSummaries: {
     P1: VertexAthleteSummary | null;
