@@ -1,4 +1,0 @@
-AUDITED 4607 19
-AUDITED 4626 37
-AUDITED 4679 13
-{"frames":1059,"vertices":2391222,"duplicateInstances":456,"maxBlenderErrorM":7.052736211283542e-7,"maxSeamM":0,"maxRestMorphM":0.02238898140863096,"maxWorldMorphM":0.022157222101038432,"maxTargetM":0.021800055611886315,"originalViolations":209,"conditionedViolations":209,"diagonalRange":[0.07559393019917751,5.186865371037266],"edgeRange":[0.006503724759605482,4.939114466531628],"originalRange":[0.006503724759605482,4.939114466531628],"maxRestDriftM":0,"bytes":2026384,"volumeRange":[0.7063862172976948,0.7923021869332776],"volumeViolations":0,"nativeApiMaxM":0,"midframeOriginalViolations":2959,"midframeConditionedViolations":2959,"midframeWorst":{"line":"4626","pid":"2","time":0.6729166666666667,"edge":[833,832],"ratio":0.006503724759605482,"severity":27.676447982235775},"maxBranchM":1.1946051614377826e-7,"status":"NEEDS_CHANGES"}

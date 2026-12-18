@@ -1,3 +1,0 @@
-00:00.984  blend            | Read blend: "C:\Users\Linus\GrappleMap-Neon-Lab\stage4-continuation-20261218\v6\exp_h\h1.blend"
-Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
-[07_gate] VERDICT=NEEDS_CHANGES edge_viol=209 (kf=55, sub=154) edge=[0.0265,4.9391] comb_morph_max=22.389mm glb=False threejs=True

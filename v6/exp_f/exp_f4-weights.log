@@ -1,9 +1,0 @@
-00:01.125  blend            | Read blend: "C:\Users\Linus\GrappleMap-Neon-Lab\stage4-continuation-20261218\v6\exp_f\skinned-exp_f3.blend"
-[exp_f] P1 baseline=69 range=(0.1886612126122132, 4.051721727116131) eval_sec=0.1
-[exp_f] P1 edge 491-311 pair_mutual@0.5 -> 0 range=(0.1886612126122132, 3.2279863098366164)
-[exp_f] P2 baseline=0 range=(0.1875029200866592, 3.1416517022517967) eval_sec=0.1
-Info: Saved as "skinned-exp_f4.blend"
-EXPF_DONE {'P1': (69, 0), 'P2': (0, 0)}
-Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
-
-Blender quit
