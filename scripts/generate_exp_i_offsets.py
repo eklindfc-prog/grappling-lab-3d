@@ -25,18 +25,21 @@ Upgrades from exp_i (i1) -> exp_i2:
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from pathlib import Path
-from typing import Dict, List, Sequence, Set, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 Vec3 = Tuple[float, float, float]
 ROOT = Path(__file__).resolve().parent.parent
 PACK_DIR = ROOT / "playground-pack"
 I1_PATH = ROOT / "v6" / "exp_i" / "offsets.json"
 I1_VIOL_PATH = ROOT / "v6" / "exp_i" / "i1-edge-violations.json"
-OUT_PATH = ROOT / "v6" / "exp_i" / "offsets_i2.json"
+I2_PATH = ROOT / "v6" / "exp_i" / "offsets_i2.json"
+I3_PATH = ROOT / "v6" / "exp_i" / "offsets_i3.json"
+OUT_PATH = I2_PATH
 KEYFRAMES = ("4607_f7", "4626_f19", "4679_f13")
 
 
@@ -1086,6 +1089,309 @@ def synthesize_athlete_offsets(
 
 
 # ---------------------------------------------------------------------------
+# exp_i3 refinement: P2-only symmetric neck + armpit self-pair reduction
+# ---------------------------------------------------------------------------
+# Half-side (x >= 0) symmetric delta table in mm relative to offsets_i2.json P2,
+# targeting ONLY armpit/upper-torso (spine_02, spine_03, proximal upper_arm),
+# neck collar/fold (non-anchor, non-extreme neck rings), and distal-of-crease
+# forearm (elbow ring dist >= 2). Hands, feet, thumb_02, anchors, baseline
+# extreme-strain vertices, elbow rings 0-1, and i1-violating edge 173-189
+# (and mirror 186-202) are strictly untouched.
+P2_I3_HALF_DELTAS_MM: Dict[int, Vec3] = {
+    # spine_02 lower ribcage feather into armpit slimming
+    83: (-1.1, 0.0, 0.0),
+    84: (-2.1, 0.0, 0.0),
+    85: (-1.1, 0.0, 0.0),
+    98: (-3.1, -1.1, 0.0),
+    99: (-5.2, -1.1, 0.0),
+    100: (-7.0, -2.1, -1.1),
+    101: (-2.1, -2.1, -2.1),
+    102: (0.0, -2.1, -1.1),
+    103: (0.0, -1.1, 0.0),
+    # spine_03 RingA (112..119) & RingB (128..135) armpit inward & downward relief
+    112: (0.0, -2.1, 0.0),
+    113: (-2.1, -6.0, 0.0),
+    114: (-8.1, -2.1, 0.0),
+    115: (-9.1, -2.1, 0.0),
+    116: (-4.2, -6.7, -2.1),
+    117: (-1.1, -5.6, -7.0),
+    118: (0.8, -7.5, -4.2),
+    119: (0.8, -4.5, -1.1),
+    128: (0.0, -1.1, 0.0),
+    129: (-1.1, -2.1, 0.0),
+    134: (1.6, -5.1, -7.0),
+    135: (4.6, -5.7, -2.1),
+    # proximal upper_arm / axilla fold (130, 133, 146, 147, 655..681; elbow dist >= 2)
+    130: (-3.1, -1.0, 0.0),
+    133: (0.0, -6.1, -4.9),
+    146: (2.8, 0.0, -2.8),
+    147: (-6.0, -1.4, 5.4),
+    655: (0.0, -0.7, -4.0),
+    660: (0.0, -0.8, -6.0),
+    664: (0.0, 0.0, -0.6),
+    665: (0.0, 0.0, -1.3),
+    666: (0.0, 0.0, -0.6),
+    668: (0.0, -1.5, -1.5),
+    669: (0.0, -4.0, -7.2),
+    670: (-0.1, -1.1, -8.1),
+    671: (0.0, 0.0, -3.4),
+    678: (0.0, -0.6, -0.6),
+    679: (0.0, -1.1, -1.9),
+    680: (0.0, -0.6, -2.2),
+    681: (0.0, 0.0, -0.8),
+    # gentle distal-of-crease forearm adjustment (elbow dist >= 2; rings 0-1 stay i2)
+    723: (-0.5, 1.7, -0.5),
+    724: (0.0, 1.7, 0.0),
+    730: (0.0, 0.7, 0.0),
+    731: (0.1, 2.2, 0.1),
+    732: (-0.1, 0.8, 0.1),
+    733: (0.0, 0.8, 0.0),
+    741: (0.0, 0.8, 0.0),
+    742: (0.0, 1.7, 0.0),
+    # neck collar crater flattening & front/side fold relief (non-anchor, non-extreme, 173/186=0)
+    144: (-1.8, 0.0, 1.8),
+    145: (-2.8, 0.0, 2.8),
+    156: (0.0, 0.0, -6.0),
+    157: (0.0, 0.0, -2.7),
+    161: (0.0, 6.0, 0.0),
+    172: (0.0, 0.0, 6.0),
+    177: (-1.1, 0.0, 0.0),
+    178: (-2.5, 0.0, 0.0),
+    204: (0.0, -5.5, 2.8),
+    205: (0.0, -7.1, 1.1),
+    206: (0.0, -2.7, 0.0),
+    208: (0.0, 2.7, 0.0),
+    209: (0.0, 6.0, 0.0),
+    210: (0.0, 2.7, 0.0),
+}
+
+
+def synthesize_p2_i3_offsets(
+    i2_p2_offs: Dict[str, List[float]],
+    verts: Sequence[Vec3],
+    faces: Sequence[Tuple[int, int, int]],
+    vmeta: Sequence[dict],
+) -> Dict[str, List[float]]:
+    """Refines P2 offsets from i2 to reduce posed self-intersections in neck and armpit zones.
+
+    Preserves every i2 guarantee: anchors 0.0 mm, thumb_02 0.0 mm, elbow_core 0.0 mm,
+    elbow ring-1 identical to i2, hands/feet untouched, i1-violating P2 edges (173-189,
+    701-711, 1047-1052) at 0.0 mm, exact L/R symmetry, rest edges in [0.75, 1.35]
+    (tighter [0.83, 1.19] in neck), 0 flipped faces, 0 new rest self-intersections,
+    and all moved edges within [0.255, 2.95] across the 3 posed keyframes (1-ring Kabsch).
+    """
+    n = len(verts)
+    edges, adj = build_topology(n, faces)
+    mirror = build_mirror_map(verts)
+    rest_edge_len = [v_len(v_sub(verts[v], verts[u])) for u, v in edges]
+    rest_face_normals = [
+        v_norm(v_cross(v_sub(verts[b], verts[a]), v_sub(verts[c], verts[a])))
+        for a, b, c in faces
+    ]
+    base_self_hits = find_self_intersections(verts, faces)
+    kabsch_frames = precompute_kabsch_frames("P2", verts, adj)
+
+    # Identify baseline extreme-strain edges/verts (<0.25 or >2.95 in unmodified h5)
+    base_posed_ratios: Dict[str, List[float]] = {}
+    baseline_extreme_edges: Set[int] = set()
+    baseline_extreme_verts: Set[int] = set()
+    for kf, (pv, _) in kabsch_frames.items():
+        rlist: List[float] = []
+        for ei, (u, v) in enumerate(edges):
+            r = v_len(v_sub(pv[v], pv[u])) / max(1e-9, rest_edge_len[ei])
+            rlist.append(r)
+            if r < 0.25 or r > 2.95:
+                baseline_extreme_edges.add(ei)
+                baseline_extreme_verts.add(u)
+                baseline_extreme_verts.add(v)
+        base_posed_ratios[kf] = rlist
+
+    anchor_locked: Set[int] = {i for i, r in enumerate(vmeta) if r["anchor"]}
+    anchor_locked |= {mirror[i] for i in anchor_locked}
+
+    elbow_core: Set[int] = {
+        i for i, r in enumerate(vmeta) if bone_weight(r, ("elbow_bi_L", "elbow_bi_R")) > 0.18
+    }
+    elbow_core |= {mirror[i] for i in elbow_core}
+    ed = bfs_ring_distances(n, adj, sorted(elbow_core))
+
+    thumb2_core: Set[int] = {
+        i for i, r in enumerate(vmeta) if bone_weight(r, ("thumb_02_L", "thumb_02_R")) > 0.50
+    }
+    thumb2_core |= {mirror[i] for i in thumb2_core}
+
+    ext_core: Set[int] = set(baseline_extreme_verts) | {mirror[i] for i in baseline_extreme_verts}
+
+    # Explicitly keep i1-violating P2 neck edge 173-189 (and mirror 186-202) at 0.0 mm
+    hard_zero: Set[int] = anchor_locked | elbow_core | thumb2_core | ext_core | {173, 186}
+    locked_to_i2: Set[int] = hard_zero | {i for i in range(n) if ed[i] <= 1}
+
+    pbones = [primary_bone(r) for r in vmeta]
+    base_i2_m = [list(v_scale(v, 1.0 / 1000.0)) for v in load_disp_mm(i2_p2_offs, n)]
+    disp = [d[:] for d in base_i2_m]
+
+    # Apply symmetric half-side neck + armpit deltas
+    for idx, (dx_mm, dy_mm, dz_mm) in P2_I3_HALF_DELTAS_MM.items():
+        m = mirror[idx]
+        if idx in locked_to_i2 or m in locked_to_i2:
+            continue
+        disp[idx][0] += dx_mm / 1000.0
+        disp[idx][1] += dy_mm / 1000.0
+        disp[idx][2] += dz_mm / 1000.0
+        if m != idx:
+            disp[m][0] -= dx_mm / 1000.0
+            disp[m][1] += dy_mm / 1000.0
+            disp[m][2] += dz_mm / 1000.0
+
+    def enforce_sym_and_locks(d_arr: List[List[float]]) -> None:
+        visited = [False] * n
+        for i in range(n):
+            if i in hard_zero:
+                d_arr[i] = [0.0, 0.0, 0.0]
+                visited[i] = True
+                continue
+            if i in locked_to_i2:
+                d_arr[i] = base_i2_m[i][:]
+                visited[i] = True
+                continue
+            if visited[i]:
+                continue
+            m = mirror[i]
+            # Preserve smooth >=3-ring elbow feather magnitude bounds
+            if ed[i] == 2:
+                mag = v_len(tuple(d_arr[i]))
+                if mag > 0.0045:
+                    s = 0.0045 / mag
+                    d_arr[i] = [d_arr[i][c] * s for c in range(3)]
+            elif ed[i] == 3:
+                mag = v_len(tuple(d_arr[i]))
+                if mag > 0.0075:
+                    s = 0.0075 / mag
+                    d_arr[i] = [d_arr[i][c] * s for c in range(3)]
+            if m == i or abs(verts[i][0]) < 1e-4:
+                d_arr[i][0] = 0.0
+                visited[i] = True
+            else:
+                ax_v = 0.5 * (d_arr[i][0] - d_arr[m][0])
+                ay_v = 0.5 * (d_arr[i][1] + d_arr[m][1])
+                az_v = 0.5 * (d_arr[i][2] + d_arr[m][2])
+                d_arr[i] = [ax_v, ay_v, az_v]
+                d_arr[m] = [-ax_v, ay_v, az_v]
+                visited[i] = visited[m] = True
+
+    enforce_sym_and_locks(disp)
+
+    # Iterative REST edge + NECK tightness + FLIP + POSED 3-KF Kabsch guard
+    for _it in range(60):
+        cur = [
+            (verts[i][0] + disp[i][0], verts[i][1] + disp[i][1], verts[i][2] + disp[i][2])
+            for i in range(n)
+        ]
+        cur_rest_len = [v_len(v_sub(cur[v], cur[u])) for u, v in edges]
+        bad_verts: Set[int] = set()
+
+        for ei, (u, v) in enumerate(edges):
+            if disp[u] == [0.0, 0.0, 0.0] and disp[v] == [0.0, 0.0, 0.0]:
+                continue
+            r0 = rest_edge_len[ei]
+            if r0 < 1e-9:
+                continue
+            ratio = cur_rest_len[ei] / r0
+            is_neck = pbones[u] == "neck" or pbones[v] == "neck"
+            lo_r, hi_r = (0.83, 1.19) if is_neck else (0.77, 1.32)
+            if ratio < lo_r or ratio > hi_r:
+                bad_verts.add(u)
+                bad_verts.add(v)
+
+        for fi, (a, b, c) in enumerate(faces):
+            fn = v_cross(v_sub(cur[b], cur[a]), v_sub(cur[c], cur[a]))
+            if v_dot(fn, rest_face_normals[fi]) <= 1e-8:
+                bad_verts.update((a, b, c))
+
+        for kf, (pv, rots) in kabsch_frames.items():
+            posed_after = [
+                v_add(pv[i], mat3_mul_vec(rots[i], (disp[i][0], disp[i][1], disp[i][2])))
+                if (disp[i][0] != 0.0 or disp[i][1] != 0.0 or disp[i][2] != 0.0)
+                else pv[i]
+                for i in range(n)
+            ]
+            for ei, (u, v) in enumerate(edges):
+                if disp[u] == [0.0, 0.0, 0.0] and disp[v] == [0.0, 0.0, 0.0]:
+                    continue
+                rl = cur_rest_len[ei]
+                if rl < 1e-9:
+                    continue
+                pr = v_len(v_sub(posed_after[v], posed_after[u])) / rl
+                if ei not in baseline_extreme_edges:
+                    if pr < 0.255 or pr > 2.95:
+                        bad_verts.add(u)
+                        bad_verts.add(v)
+                else:
+                    rb = base_posed_ratios[kf][ei]
+                    if (rb < 0.25 and pr < rb - 1e-4) or (rb > 3.0 and pr > rb + 1e-4):
+                        bad_verts.add(u)
+                        bad_verts.add(v)
+
+        if not bad_verts:
+            break
+
+        for i in bad_verts:
+            if i not in locked_to_i2:
+                for c in range(3):
+                    disp[i][c] = 0.80 * disp[i][c] + 0.20 * base_i2_m[i][c]
+        enforce_sym_and_locks(disp)
+
+    # Exact rest self-intersection guard: 0 new self-intersecting triangle pairs
+    for _si in range(30):
+        cur = [
+            (verts[i][0] + disp[i][0], verts[i][1] + disp[i][1], verts[i][2] + disp[i][2])
+            for i in range(n)
+        ]
+        new_hits = find_self_intersections(cur, faces) - base_self_hits
+        if not new_hits:
+            break
+        hit_verts: Set[int] = set()
+        for fi, fj in new_hits:
+            hit_verts.update(faces[fi])
+            hit_verts.update(faces[fj])
+        for i in hit_verts:
+            if i not in locked_to_i2:
+                for c in range(3):
+                    disp[i][c] = 0.65 * disp[i][c] + 0.35 * base_i2_m[i][c]
+        enforce_sym_and_locks(disp)
+
+    # Round to 1 decimal place in mm, enforce exact symmetry after rounding
+    out: Dict[str, List[float]] = {}
+    visited = [False] * n
+    for i in range(n):
+        if i in hard_zero or visited[i]:
+            continue
+        m = mirror[i]
+        rx = round(disp[i][0] * 1000.0, 1)
+        ry = round(disp[i][1] * 1000.0, 1)
+        rz = round(disp[i][2] * 1000.0, 1)
+        if m == i or abs(verts[i][0]) < 1e-4:
+            rx = 0.0
+        mag = math.sqrt(rx * rx + ry * ry + rz * rz)
+        if mag > 40.0:
+            s = 39.8 / mag
+            rx = round(rx * s, 1)
+            ry = round(ry * s, 1)
+            rz = round(rz * s, 1)
+        rx = 0.0 if rx == 0.0 else rx
+        ry = 0.0 if ry == 0.0 else ry
+        rz = 0.0 if rz == 0.0 else rz
+        if rx != 0.0 or ry != 0.0 or rz != 0.0:
+            out[str(i)] = [rx, ry, rz]
+            if m != i and m not in hard_zero:
+                mrx = 0.0 if rx == 0.0 else -rx
+                out[str(m)] = [mrx, ry, rz]
+        visited[i] = visited[m] = True
+
+    return dict(sorted(out.items(), key=lambda kv: int(kv[0])))
+
+
+# ---------------------------------------------------------------------------
 # Full independent verifier (re-loads written JSON from disk!)
 # ---------------------------------------------------------------------------
 def load_disp_mm(offs: Dict[str, List[float]], n: int) -> List[Vec3]:
@@ -1095,9 +1401,26 @@ def load_disp_mm(offs: Dict[str, List[float]], n: int) -> List[Vec3]:
     return arr
 
 
-def verify_offsets_file(path: Path) -> None:
+def deterministic_face_bones(
+    faces: Sequence[Tuple[int, int, int]], vmeta: Sequence[dict]
+) -> List[str]:
+    pb = [primary_bone(r) for r in vmeta]
+    out: List[str] = []
+    for a, b, c in faces:
+        bs = [pb[a], pb[b], pb[c]]
+        # Deterministic majority vote (sorted tie-break)
+        out.append(max(sorted(set(bs)), key=lambda x: (bs.count(x), x)))
+    return out
+
+
+def verify_offsets_file(path: Path, compare_i2_path: Optional[Path] = None) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     i1_data = json.loads(I1_PATH.read_text(encoding="utf-8")) if I1_PATH.exists() else None
+    i2_data = (
+        json.loads(compare_i2_path.read_text(encoding="utf-8"))
+        if (compare_i2_path is not None and compare_i2_path.exists())
+        else None
+    )
     viols = (
         json.loads(I1_VIOL_PATH.read_text(encoding="utf-8"))["violating_edges"]
         if I1_VIOL_PATH.exists()
@@ -1154,9 +1477,12 @@ def verify_offsets_file(path: Path) -> None:
             if err > sym_err:
                 sym_err = err
 
-        # Check thumb_02 = 0
         t2_max = max(
-            (v_len(disp_mm[i]) for i, r in enumerate(vmeta) if bone_weight(r, ("thumb_02_L", "thumb_02_R")) > 0.50),
+            (
+                v_len(disp_mm[i])
+                for i, r in enumerate(vmeta)
+                if bone_weight(r, ("thumb_02_L", "thumb_02_R")) > 0.50
+            ),
             default=0.0,
         )
 
@@ -1175,6 +1501,10 @@ def verify_offsets_file(path: Path) -> None:
         assert len(added_si) == 0, f"{pk} added self-intersections!"
         assert sym_err < 1e-6, f"{pk} symmetry error!"
 
+        if pk == "P1" and i2_data is not None:
+            assert offs == i2_data["P1"], "P1 offsets must stay identical to offsets_i2.json!"
+            print("  P1 identity check vs offsets_i2.json: EXACT MATCH")
+
         rest_data[pk] = (verts, new_verts, faces, edges, adj, disp_mm, vmeta)
         kabsch_cache[pk] = precompute_kabsch_frames(pk, verts, adj)
 
@@ -1191,7 +1521,8 @@ def verify_offsets_file(path: Path) -> None:
                 v_add(
                     pv[i],
                     mat3_mul_vec(
-                        rots[i], (disp_mm[i][0] / 1000.0, disp_mm[i][1] / 1000.0, disp_mm[i][2] / 1000.0)
+                        rots[i],
+                        (disp_mm[i][0] / 1000.0, disp_mm[i][1] / 1000.0, disp_mm[i][2] / 1000.0),
                     ),
                 )
                 for i in range(len(verts))
@@ -1204,7 +1535,9 @@ def verify_offsets_file(path: Path) -> None:
                 all_r.append((rn, rb, u, v))
                 if disp_mm[u] != (0.0, 0.0, 0.0) or disp_mm[v] != (0.0, 0.0, 0.0):
                     moved_r.append((rn, rb, u, v))
-                    assert 0.25 <= rn <= 3.0, f"{pk} {kf} moved edge {u}-{v} ratio {rn:.4f} out of [0.25, 3.0]!"
+                    assert 0.25 <= rn <= 3.0, (
+                        f"{pk} {kf} moved edge {u}-{v} ratio {rn:.4f} out of [0.25, 3.0]!"
+                    )
 
             all_r.sort()
             moved_r.sort()
@@ -1215,13 +1548,15 @@ def verify_offsets_file(path: Path) -> None:
                 f"{moved_r[-1][0]:.3f} ({moved_r[-1][2]}-{moved_r[-1][3]})]"
             )
 
-    # Report the 11 listed i1 violating edges BEFORE (i1) -> AFTER (i2)
-    print("\n=== THE 11 i1 VIOLATING EDGES: BEFORE (i1) -> AFTER (i2) ===")
+    # Report the 11 listed i1 violating edges
+    print("\n=== THE 11 i1 VIOLATING EDGES: BEFORE (i1) -> AFTER (CURRENT) ===")
     for ve in viols:
         pk = ve["player"]
         a, b = ve["edge"]
-        verts, new_verts, _, _, _, disp_i2, _ = rest_data[pk]
-        disp_i1 = load_disp_mm(i1_data[pk], len(verts)) if i1_data else [(0.0, 0.0, 0.0)] * len(verts)
+        verts, new_verts, _, _, _, disp_cur, _ = rest_data[pk]
+        disp_i1 = (
+            load_disp_mm(i1_data[pk], len(verts)) if i1_data else [(0.0, 0.0, 0.0)] * len(verts)
+        )
 
         r0 = v_len(v_sub(verts[b], verts[a])) * 1000.0
         va1 = v_add(verts[a], v_scale(disp_i1[a], 1.0 / 1000.0))
@@ -1229,7 +1564,6 @@ def verify_offsets_file(path: Path) -> None:
         r1 = v_len(v_sub(vb1, va1)) * 1000.0
         r2 = v_len(v_sub(new_verts[b], new_verts[a])) * 1000.0
 
-        # Compute worst Kabsch ratio across the 3 OBJs for h5, i1, and i2
         def worst_3kf(d_mm: List[Vec3], rl_m: float) -> Tuple[float, float]:
             vals = []
             for kf in KEYFRAMES:
@@ -1241,16 +1575,67 @@ def verify_offsets_file(path: Path) -> None:
 
         h5_min, h5_max = worst_3kf([(0.0, 0.0, 0.0)] * len(verts), r0 / 1000.0)
         i1_min, i1_max = worst_3kf(disp_i1, r1 / 1000.0)
-        i2_min, i2_max = worst_3kf(disp_i2, r2 / 1000.0)
+        c_min, c_max = worst_3kf(disp_cur, r2 / 1000.0)
         print(
             f"  {pk} {a}-{b} ({ve['bones']}): local_i1_worst={ve['worst_ratio']}@{ve['at']} | "
-            f"rest_mm h5={r0:.1f} i1={r1:.1f} i2={r2:.1f} | "
-            f"i1_off=({v_len(disp_i1[a]):.1f},{v_len(disp_i1[b]):.1f})mm -> i2_off=({v_len(disp_i2[a]):.1f},{v_len(disp_i2[b]):.1f})mm | "
-            f"3KF_Kabsch h5=[{h5_min:.3f},{h5_max:.3f}] i1=[{i1_min:.3f},{i1_max:.3f}] i2=[{i2_min:.3f},{i2_max:.3f}]"
+            f"rest_mm h5={r0:.1f} i1={r1:.1f} cur={r2:.1f} | "
+            f"i1_off=({v_len(disp_i1[a]):.1f},{v_len(disp_i1[b]):.1f})mm -> cur_off=({v_len(disp_cur[a]):.1f},{v_len(disp_cur[b]):.1f})mm | "
+            f"3KF_Kabsch h5=[{h5_min:.3f},{h5_max:.3f}] i1=[{i1_min:.3f},{i1_max:.3f}] cur=[{c_min:.3f},{c_max:.3f}]"
         )
 
-    # Kabsch 1-ring posed penetration estimate before/after per keyframe
-    print("\n=== KABSCH 1-RING POSED PENETRATION ESTIMATE (h5 -> i2, COMPUTED) ===")
+    # P2 posed self-intersection estimate on the 3 posed OBJs (triangle-triangle, excl. shared verts)
+    # Explicitly note: the other 66 frames are NOT tested here.
+    print(
+        "\n=== P2 POSED SELF-PAIRS ESTIMATE (3 POSED OBJs ONLY, 1-RING KABSCH, EXCL. SHARED VERTS; 66 OTHER FRAMES NOT TESTED) ==="
+    )
+    p2_verts, _, p2_faces, _, _, p2_disp_cur, p2_vmeta = rest_data["P2"]
+    p2_fb = deterministic_face_bones(p2_faces, p2_vmeta)
+    p2_disp_i2 = (
+        load_disp_mm(i2_data["P2"], len(p2_verts))
+        if i2_data is not None
+        else [(0.0, 0.0, 0.0)] * len(p2_verts)
+    )
+    zc_i2: Counter = Counter()
+    zc_cur: Counter = Counter()
+    sum_h5 = sum_i2 = sum_cur = 0
+    for kf in KEYFRAMES:
+        pv, rots = kabsch_cache["P2"][kf]
+        hits_h5 = find_self_intersections(pv, p2_faces)
+        p_i2 = [
+            v_add(pv[i], mat3_mul_vec(rots[i], v_scale(p2_disp_i2[i], 1.0 / 1000.0)))
+            for i in range(len(p2_verts))
+        ]
+        p_cur = [
+            v_add(pv[i], mat3_mul_vec(rots[i], v_scale(p2_disp_cur[i], 1.0 / 1000.0)))
+            for i in range(len(p2_verts))
+        ]
+        hits_i2 = find_self_intersections(p_i2, p2_faces)
+        hits_cur = find_self_intersections(p_cur, p2_faces)
+        sum_h5 += len(hits_h5)
+        sum_i2 += len(hits_i2)
+        sum_cur += len(hits_cur)
+        for a, b in hits_i2:
+            zc_i2[tuple(sorted((p2_fb[a], p2_fb[b])))] += 1
+        for a, b in hits_cur:
+            zc_cur[tuple(sorted((p2_fb[a], p2_fb[b])))] += 1
+        print(
+            f"  P2 {kf}: h5={len(hits_h5)} -> i2={len(hits_i2)} -> cur={len(hits_cur)} "
+            f"(i2->cur: {len(hits_cur) - len(hits_i2):+d})"
+        )
+    print(
+        f"  P2 3-KF SUM: h5={sum_h5} -> i2={sum_i2} -> cur={sum_cur} "
+        f"(i2->cur: {sum_cur - sum_i2:+d}, avg {(sum_cur - sum_i2) / len(KEYFRAMES):+.1f}/frame)"
+    )
+    if i2_data is not None:
+        print("  P2 3-KF zone deltas (i2 -> cur):")
+        for k in sorted(set(zc_i2) | set(zc_cur), key=lambda x: -(zc_i2[x] - zc_cur[x])):
+            if zc_i2[k] != zc_cur[k]:
+                print(
+                    f"    {k[0]}/{k[1]:24s}: {zc_i2[k]:3d} -> {zc_cur[k]:3d} ({zc_cur[k] - zc_i2[k]:+3d})"
+                )
+
+    # Kabsch 1-ring posed cross-athlete penetration estimate before/after per keyframe
+    print("\n=== KABSCH 1-RING POSED PENETRATION ESTIMATE (h5 -> CURRENT, COMPUTED) ===")
     tot_b = tot_a = 0
     max_b = max_a = 0.0
     for kf in KEYFRAMES:
@@ -1291,16 +1676,50 @@ def verify_offsets_file(path: Path) -> None:
 
 
 def main() -> None:
-    payload: Dict[str, Dict[str, List[float]]] = {}
-    for pk in ("P1", "P2"):
-        verts, faces = load_obj(PACK_DIR / f"{pk}_rest.obj")
-        rig = json.loads((PACK_DIR / f"{pk}_rig.json").read_text(encoding="utf-8"))
-        vmeta = json.loads((PACK_DIR / f"{pk}_vertices.json").read_text(encoding="utf-8"))
-        payload[pk] = synthesize_athlete_offsets(pk, verts, faces, rig, vmeta)
+    parser = argparse.ArgumentParser(
+        description="Generate and verify rest-space athlete offsets (i2 or i3 mode)."
+    )
+    parser.add_argument(
+        "--mode",
+        choices=("i2", "i3"),
+        default="i3",
+        help="i2 writes v6/exp_i/offsets_i2.json; i3 (default) reads i2 and writes v6/exp_i/offsets_i3.json.",
+    )
+    args = parser.parse_args()
 
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
-    verify_offsets_file(OUT_PATH)
+    if args.mode == "i2":
+        payload: Dict[str, Dict[str, List[float]]] = {}
+        for pk in ("P1", "P2"):
+            verts, faces = load_obj(PACK_DIR / f"{pk}_rest.obj")
+            rig = json.loads((PACK_DIR / f"{pk}_rig.json").read_text(encoding="utf-8"))
+            vmeta = json.loads((PACK_DIR / f"{pk}_vertices.json").read_text(encoding="utf-8"))
+            payload[pk] = synthesize_athlete_offsets(pk, verts, faces, rig, vmeta)
+        I2_PATH.parent.mkdir(parents=True, exist_ok=True)
+        I2_PATH.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
+        verify_offsets_file(I2_PATH)
+        return
+
+    # i3 mode: start from v6/exp_i/offsets_i2.json (never overwrite offsets.json or offsets_i2.json)
+    if I2_PATH.exists():
+        i2_payload = json.loads(I2_PATH.read_text(encoding="utf-8"))
+    else:
+        i2_payload = {}
+        for pk in ("P1", "P2"):
+            verts, faces = load_obj(PACK_DIR / f"{pk}_rest.obj")
+            rig = json.loads((PACK_DIR / f"{pk}_rig.json").read_text(encoding="utf-8"))
+            vmeta = json.loads((PACK_DIR / f"{pk}_vertices.json").read_text(encoding="utf-8"))
+            i2_payload[pk] = synthesize_athlete_offsets(pk, verts, faces, rig, vmeta)
+
+    p2_verts, p2_faces = load_obj(PACK_DIR / "P2_rest.obj")
+    p2_vmeta = json.loads((PACK_DIR / "P2_vertices.json").read_text(encoding="utf-8"))
+
+    payload_i3: Dict[str, Dict[str, List[float]]] = {
+        "P1": i2_payload["P1"],
+        "P2": synthesize_p2_i3_offsets(i2_payload["P2"], p2_verts, p2_faces, p2_vmeta),
+    }
+    I3_PATH.parent.mkdir(parents=True, exist_ok=True)
+    I3_PATH.write_text(json.dumps(payload_i3, separators=(",", ":")), encoding="utf-8")
+    verify_offsets_file(I3_PATH, compare_i2_path=I2_PATH)
 
 
 if __name__ == "__main__":
