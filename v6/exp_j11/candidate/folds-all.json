@@ -1,0 +1,1948 @@
+{
+  "source": "j11.blend",
+  "sha256": "476cc0633d3e547ae7f4f51599dd89b47c5032d7e1141db26758a62d890061bd",
+  "method": "MEASURED evaluated loop triangles, unsigned normal angle, strict cutoffs before rounding",
+  "frames": [
+    {
+      "clip": 4607,
+      "frame": 1,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 23,
+      "over150": 6,
+      "maxDeg": 179.44893
+    },
+    {
+      "clip": 4607,
+      "frame": 1,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 2,
+      "maxDeg": 160.92482
+    },
+    {
+      "clip": 4607,
+      "frame": 2,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 3,
+      "maxDeg": 172.53562
+    },
+    {
+      "clip": 4607,
+      "frame": 2,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 0,
+      "maxDeg": 147.92012
+    },
+    {
+      "clip": 4607,
+      "frame": 3,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 4,
+      "maxDeg": 174.01514
+    },
+    {
+      "clip": 4607,
+      "frame": 3,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 22,
+      "over150": 5,
+      "maxDeg": 167.4514
+    },
+    {
+      "clip": 4607,
+      "frame": 4,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 3,
+      "maxDeg": 173.99967
+    },
+    {
+      "clip": 4607,
+      "frame": 4,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 20,
+      "over150": 4,
+      "maxDeg": 178.82439
+    },
+    {
+      "clip": 4607,
+      "frame": 5,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 2,
+      "maxDeg": 179.63916
+    },
+    {
+      "clip": 4607,
+      "frame": 5,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 2,
+      "maxDeg": 163.12694
+    },
+    {
+      "clip": 4607,
+      "frame": 6,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 23,
+      "over150": 4,
+      "maxDeg": 174.51296
+    },
+    {
+      "clip": 4607,
+      "frame": 6,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 24,
+      "over150": 1,
+      "maxDeg": 173.39758
+    },
+    {
+      "clip": 4607,
+      "frame": 7,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 25,
+      "over150": 4,
+      "maxDeg": 166.95609
+    },
+    {
+      "clip": 4607,
+      "frame": 7,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 17,
+      "over150": 0,
+      "maxDeg": 140.93158
+    },
+    {
+      "clip": 4607,
+      "frame": 8,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 18,
+      "over150": 4,
+      "maxDeg": 169.12282
+    },
+    {
+      "clip": 4607,
+      "frame": 8,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 0,
+      "maxDeg": 139.06503
+    },
+    {
+      "clip": 4607,
+      "frame": 9,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 2,
+      "maxDeg": 170.70578
+    },
+    {
+      "clip": 4607,
+      "frame": 9,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 10,
+      "over150": 1,
+      "maxDeg": 150.78188
+    },
+    {
+      "clip": 4607,
+      "frame": 10,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 1,
+      "maxDeg": 172.3123
+    },
+    {
+      "clip": 4607,
+      "frame": 10,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 13,
+      "over150": 2,
+      "maxDeg": 168.94429
+    },
+    {
+      "clip": 4607,
+      "frame": 11,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 3,
+      "maxDeg": 172.51098
+    },
+    {
+      "clip": 4607,
+      "frame": 11,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 1,
+      "maxDeg": 167.89711
+    },
+    {
+      "clip": 4607,
+      "frame": 12,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 4,
+      "maxDeg": 174.02254
+    },
+    {
+      "clip": 4607,
+      "frame": 12,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 18,
+      "over150": 1,
+      "maxDeg": 159.05524
+    },
+    {
+      "clip": 4607,
+      "frame": 13,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 5,
+      "maxDeg": 178.48325
+    },
+    {
+      "clip": 4607,
+      "frame": 13,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 23,
+      "over150": 4,
+      "maxDeg": 170.57912
+    },
+    {
+      "clip": 4607,
+      "frame": 14,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 13,
+      "over150": 4,
+      "maxDeg": 174.22039
+    },
+    {
+      "clip": 4607,
+      "frame": 14,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 3,
+      "maxDeg": 162.49313
+    },
+    {
+      "clip": 4607,
+      "frame": 15,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 12,
+      "over150": 1,
+      "maxDeg": 167.16417
+    },
+    {
+      "clip": 4607,
+      "frame": 15,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 3,
+      "maxDeg": 166.61005
+    },
+    {
+      "clip": 4607,
+      "frame": 16,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 12,
+      "over150": 1,
+      "maxDeg": 167.19261
+    },
+    {
+      "clip": 4607,
+      "frame": 16,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 21,
+      "over150": 2,
+      "maxDeg": 173.10675
+    },
+    {
+      "clip": 4607,
+      "frame": 17,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 13,
+      "over150": 2,
+      "maxDeg": 153.55165
+    },
+    {
+      "clip": 4607,
+      "frame": 17,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 20,
+      "over150": 1,
+      "maxDeg": 150.51459
+    },
+    {
+      "clip": 4607,
+      "frame": 18,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 18,
+      "over150": 4,
+      "maxDeg": 170.76698
+    },
+    {
+      "clip": 4607,
+      "frame": 18,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 23,
+      "over150": 5,
+      "maxDeg": 170.61356
+    },
+    {
+      "clip": 4607,
+      "frame": 19,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 23,
+      "over150": 5,
+      "maxDeg": 178.96435
+    },
+    {
+      "clip": 4607,
+      "frame": 19,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 26,
+      "over150": 10,
+      "maxDeg": 175.51891
+    },
+    {
+      "clip": 4626,
+      "frame": 1,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 23,
+      "over150": 5,
+      "maxDeg": 178.96435
+    },
+    {
+      "clip": 4626,
+      "frame": 1,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 26,
+      "over150": 10,
+      "maxDeg": 175.51891
+    },
+    {
+      "clip": 4626,
+      "frame": 2,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 20,
+      "over150": 7,
+      "maxDeg": 175.45746
+    },
+    {
+      "clip": 4626,
+      "frame": 2,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 27,
+      "over150": 7,
+      "maxDeg": 165.06508
+    },
+    {
+      "clip": 4626,
+      "frame": 3,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 3,
+      "maxDeg": 170.64514
+    },
+    {
+      "clip": 4626,
+      "frame": 3,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 20,
+      "over150": 0,
+      "maxDeg": 149.54141
+    },
+    {
+      "clip": 4626,
+      "frame": 4,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 12,
+      "over150": 1,
+      "maxDeg": 158.55896
+    },
+    {
+      "clip": 4626,
+      "frame": 4,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 1,
+      "maxDeg": 162.45405
+    },
+    {
+      "clip": 4626,
+      "frame": 5,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 12,
+      "over150": 1,
+      "maxDeg": 150.47835
+    },
+    {
+      "clip": 4626,
+      "frame": 5,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 12,
+      "over150": 1,
+      "maxDeg": 171.12629
+    },
+    {
+      "clip": 4626,
+      "frame": 6,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 2,
+      "maxDeg": 155.16511
+    },
+    {
+      "clip": 4626,
+      "frame": 6,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 9,
+      "over150": 1,
+      "maxDeg": 176.74629
+    },
+    {
+      "clip": 4626,
+      "frame": 7,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 23,
+      "over150": 2,
+      "maxDeg": 165.49252
+    },
+    {
+      "clip": 4626,
+      "frame": 7,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 2,
+      "maxDeg": 160.68213
+    },
+    {
+      "clip": 4626,
+      "frame": 8,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 2,
+      "maxDeg": 155.97723
+    },
+    {
+      "clip": 4626,
+      "frame": 8,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 6,
+      "over150": 2,
+      "maxDeg": 156.09258
+    },
+    {
+      "clip": 4626,
+      "frame": 9,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 5,
+      "maxDeg": 176.16516
+    },
+    {
+      "clip": 4626,
+      "frame": 9,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 6,
+      "over150": 1,
+      "maxDeg": 158.03829
+    },
+    {
+      "clip": 4626,
+      "frame": 10,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 6,
+      "maxDeg": 179.99175
+    },
+    {
+      "clip": 4626,
+      "frame": 10,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 6,
+      "over150": 1,
+      "maxDeg": 158.27695
+    },
+    {
+      "clip": 4626,
+      "frame": 11,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 2,
+      "maxDeg": 174.60265
+    },
+    {
+      "clip": 4626,
+      "frame": 11,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 8,
+      "over150": 2,
+      "maxDeg": 158.8902
+    },
+    {
+      "clip": 4626,
+      "frame": 12,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 1,
+      "maxDeg": 150.22081
+    },
+    {
+      "clip": 4626,
+      "frame": 12,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 3,
+      "maxDeg": 153.91188
+    },
+    {
+      "clip": 4626,
+      "frame": 13,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 27,
+      "over150": 2,
+      "maxDeg": 154.43957
+    },
+    {
+      "clip": 4626,
+      "frame": 13,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 32,
+      "over150": 5,
+      "maxDeg": 169.59365
+    },
+    {
+      "clip": 4626,
+      "frame": 14,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 1,
+      "maxDeg": 150.47371
+    },
+    {
+      "clip": 4626,
+      "frame": 14,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 21,
+      "over150": 4,
+      "maxDeg": 171.35313
+    },
+    {
+      "clip": 4626,
+      "frame": 15,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 17,
+      "over150": 5,
+      "maxDeg": 179.83385
+    },
+    {
+      "clip": 4626,
+      "frame": 15,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 18,
+      "over150": 2,
+      "maxDeg": 166.12627
+    },
+    {
+      "clip": 4626,
+      "frame": 16,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 20,
+      "over150": 6,
+      "maxDeg": 175.36675
+    },
+    {
+      "clip": 4626,
+      "frame": 16,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 19,
+      "over150": 1,
+      "maxDeg": 164.19868
+    },
+    {
+      "clip": 4626,
+      "frame": 17,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 7,
+      "maxDeg": 179.94083
+    },
+    {
+      "clip": 4626,
+      "frame": 17,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 20,
+      "over150": 4,
+      "maxDeg": 160.98278
+    },
+    {
+      "clip": 4626,
+      "frame": 18,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 4,
+      "maxDeg": 177.52126
+    },
+    {
+      "clip": 4626,
+      "frame": 18,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 23,
+      "over150": 3,
+      "maxDeg": 169.94119
+    },
+    {
+      "clip": 4626,
+      "frame": 19,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 5,
+      "maxDeg": 176.99872
+    },
+    {
+      "clip": 4626,
+      "frame": 19,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 29,
+      "over150": 3,
+      "maxDeg": 162.95065
+    },
+    {
+      "clip": 4626,
+      "frame": 20,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 17,
+      "over150": 6,
+      "maxDeg": 179.46191
+    },
+    {
+      "clip": 4626,
+      "frame": 20,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 22,
+      "over150": 2,
+      "maxDeg": 172.8369
+    },
+    {
+      "clip": 4626,
+      "frame": 21,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 6,
+      "maxDeg": 178.29216
+    },
+    {
+      "clip": 4626,
+      "frame": 21,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 24,
+      "over150": 5,
+      "maxDeg": 177.70075
+    },
+    {
+      "clip": 4626,
+      "frame": 22,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 18,
+      "over150": 7,
+      "maxDeg": 179.03328
+    },
+    {
+      "clip": 4626,
+      "frame": 22,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 21,
+      "over150": 3,
+      "maxDeg": 174.19928
+    },
+    {
+      "clip": 4626,
+      "frame": 23,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 17,
+      "over150": 5,
+      "maxDeg": 173.75136
+    },
+    {
+      "clip": 4626,
+      "frame": 23,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 22,
+      "over150": 4,
+      "maxDeg": 162.44439
+    },
+    {
+      "clip": 4626,
+      "frame": 24,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 18,
+      "over150": 3,
+      "maxDeg": 172.55562
+    },
+    {
+      "clip": 4626,
+      "frame": 24,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 17,
+      "over150": 2,
+      "maxDeg": 174.98508
+    },
+    {
+      "clip": 4626,
+      "frame": 25,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 21,
+      "over150": 3,
+      "maxDeg": 171.1687
+    },
+    {
+      "clip": 4626,
+      "frame": 25,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 21,
+      "over150": 3,
+      "maxDeg": 167.36573
+    },
+    {
+      "clip": 4626,
+      "frame": 26,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 2,
+      "maxDeg": 176.65726
+    },
+    {
+      "clip": 4626,
+      "frame": 26,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 17,
+      "over150": 2,
+      "maxDeg": 177.13796
+    },
+    {
+      "clip": 4626,
+      "frame": 27,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 12,
+      "over150": 3,
+      "maxDeg": 175.80619
+    },
+    {
+      "clip": 4626,
+      "frame": 27,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 3,
+      "maxDeg": 160.97998
+    },
+    {
+      "clip": 4626,
+      "frame": 28,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 12,
+      "over150": 3,
+      "maxDeg": 177.00036
+    },
+    {
+      "clip": 4626,
+      "frame": 28,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 17,
+      "over150": 2,
+      "maxDeg": 160.49703
+    },
+    {
+      "clip": 4626,
+      "frame": 29,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 2,
+      "maxDeg": 178.11078
+    },
+    {
+      "clip": 4626,
+      "frame": 29,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 13,
+      "over150": 3,
+      "maxDeg": 173.53678
+    },
+    {
+      "clip": 4626,
+      "frame": 30,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 2,
+      "maxDeg": 179.00035
+    },
+    {
+      "clip": 4626,
+      "frame": 30,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 18,
+      "over150": 5,
+      "maxDeg": 170.79445
+    },
+    {
+      "clip": 4626,
+      "frame": 31,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 17,
+      "over150": 3,
+      "maxDeg": 179.39775
+    },
+    {
+      "clip": 4626,
+      "frame": 31,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 20,
+      "over150": 4,
+      "maxDeg": 179.12794
+    },
+    {
+      "clip": 4626,
+      "frame": 32,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 13,
+      "over150": 2,
+      "maxDeg": 179.95656
+    },
+    {
+      "clip": 4626,
+      "frame": 32,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 18,
+      "over150": 4,
+      "maxDeg": 172.57768
+    },
+    {
+      "clip": 4626,
+      "frame": 33,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 13,
+      "over150": 2,
+      "maxDeg": 179.60475
+    },
+    {
+      "clip": 4626,
+      "frame": 33,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 2,
+      "maxDeg": 163.09863
+    },
+    {
+      "clip": 4626,
+      "frame": 34,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 2,
+      "maxDeg": 179.09878
+    },
+    {
+      "clip": 4626,
+      "frame": 34,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 1,
+      "maxDeg": 172.01927
+    },
+    {
+      "clip": 4626,
+      "frame": 35,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 3,
+      "maxDeg": 178.44334
+    },
+    {
+      "clip": 4626,
+      "frame": 35,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 13,
+      "over150": 2,
+      "maxDeg": 162.5405
+    },
+    {
+      "clip": 4626,
+      "frame": 36,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 18,
+      "over150": 3,
+      "maxDeg": 177.5874
+    },
+    {
+      "clip": 4626,
+      "frame": 36,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 20,
+      "over150": 4,
+      "maxDeg": 174.94517
+    },
+    {
+      "clip": 4626,
+      "frame": 37,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 15,
+      "over150": 4,
+      "maxDeg": 176.93819
+    },
+    {
+      "clip": 4626,
+      "frame": 37,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 33,
+      "over150": 7,
+      "maxDeg": 166.69764
+    },
+    {
+      "clip": 4679,
+      "frame": 1,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 23,
+      "over150": 5,
+      "maxDeg": 178.96435
+    },
+    {
+      "clip": 4679,
+      "frame": 1,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 26,
+      "over150": 10,
+      "maxDeg": 175.51891
+    },
+    {
+      "clip": 4679,
+      "frame": 2,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 17,
+      "over150": 5,
+      "maxDeg": 175.66136
+    },
+    {
+      "clip": 4679,
+      "frame": 2,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 22,
+      "over150": 3,
+      "maxDeg": 167.81354
+    },
+    {
+      "clip": 4679,
+      "frame": 3,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 10,
+      "over150": 1,
+      "maxDeg": 156.89618
+    },
+    {
+      "clip": 4679,
+      "frame": 3,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 17,
+      "over150": 3,
+      "maxDeg": 179.6859
+    },
+    {
+      "clip": 4679,
+      "frame": 4,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 8,
+      "over150": 3,
+      "maxDeg": 158.5216
+    },
+    {
+      "clip": 4679,
+      "frame": 4,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 10,
+      "over150": 1,
+      "maxDeg": 171.35291
+    },
+    {
+      "clip": 4679,
+      "frame": 5,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 7,
+      "over150": 3,
+      "maxDeg": 171.36642
+    },
+    {
+      "clip": 4679,
+      "frame": 5,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 10,
+      "over150": 2,
+      "maxDeg": 170.32885
+    },
+    {
+      "clip": 4679,
+      "frame": 6,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 8,
+      "over150": 2,
+      "maxDeg": 177.92686
+    },
+    {
+      "clip": 4679,
+      "frame": 6,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 9,
+      "over150": 2,
+      "maxDeg": 168.34028
+    },
+    {
+      "clip": 4679,
+      "frame": 7,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 11,
+      "over150": 6,
+      "maxDeg": 165.51387
+    },
+    {
+      "clip": 4679,
+      "frame": 7,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 21,
+      "over150": 2,
+      "maxDeg": 177.81946
+    },
+    {
+      "clip": 4679,
+      "frame": 8,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 11,
+      "over150": 3,
+      "maxDeg": 164.14576
+    },
+    {
+      "clip": 4679,
+      "frame": 8,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 3,
+      "maxDeg": 165.54767
+    },
+    {
+      "clip": 4679,
+      "frame": 9,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 11,
+      "over150": 2,
+      "maxDeg": 165.79147
+    },
+    {
+      "clip": 4679,
+      "frame": 9,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 18,
+      "over150": 2,
+      "maxDeg": 167.45486
+    },
+    {
+      "clip": 4679,
+      "frame": 10,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 10,
+      "over150": 2,
+      "maxDeg": 167.36061
+    },
+    {
+      "clip": 4679,
+      "frame": 10,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 14,
+      "over150": 1,
+      "maxDeg": 164.31393
+    },
+    {
+      "clip": 4679,
+      "frame": 11,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 12,
+      "over150": 4,
+      "maxDeg": 163.4037
+    },
+    {
+      "clip": 4679,
+      "frame": 11,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 20,
+      "over150": 2,
+      "maxDeg": 174.16129
+    },
+    {
+      "clip": 4679,
+      "frame": 12,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 5,
+      "maxDeg": 159.73801
+    },
+    {
+      "clip": 4679,
+      "frame": 12,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 21,
+      "over150": 3,
+      "maxDeg": 171.73613
+    },
+    {
+      "clip": 4679,
+      "frame": 13,
+      "player": 1,
+      "pairs": 3153,
+      "over120": 16,
+      "over150": 4,
+      "maxDeg": 175.40134
+    },
+    {
+      "clip": 4679,
+      "frame": 13,
+      "player": 2,
+      "pairs": 3153,
+      "over120": 19,
+      "over150": 0,
+      "maxDeg": 148.48776
+    }
+  ],
+  "pairs": 435114,
+  "over120": 2308,
+  "over150": 427,
+  "degenerate": 0,
+  "worst20": [
+    {
+      "degrees": 179.99175018815873,
+      "clip": 4626,
+      "frame": 10,
+      "player": 1,
+      "edge": [
+        165,
+        166
+      ],
+      "faces": [
+        [
+          151,
+          166,
+          165
+        ],
+        [
+          165,
+          166,
+          182
+        ]
+      ],
+      "dominantBones": {
+        "151": "neck",
+        "165": "neck",
+        "166": "upper_arm_R",
+        "182": "neck"
+      }
+    },
+    {
+      "degrees": 179.95656222987822,
+      "clip": 4626,
+      "frame": 32,
+      "player": 1,
+      "edge": [
+        0,
+        314
+      ],
+      "faces": [
+        [
+          314,
+          1,
+          0
+        ],
+        [
+          313,
+          314,
+          0
+        ]
+      ],
+      "dominantBones": {
+        "0": "pelvis",
+        "1": "pelvis",
+        "313": "thigh_L",
+        "314": "thigh_L"
+      }
+    },
+    {
+      "degrees": 179.94082546378263,
+      "clip": 4626,
+      "frame": 17,
+      "player": 1,
+      "edge": [
+        907,
+        908
+      ],
+      "faces": [
+        [
+          907,
+          908,
+          918
+        ],
+        [
+          898,
+          908,
+          907
+        ]
+      ],
+      "dominantBones": {
+        "898": "upper_arm_R",
+        "907": "forearm_R",
+        "908": "forearm_R",
+        "918": "forearm_R"
+      }
+    },
+    {
+      "degrees": 179.8338470252265,
+      "clip": 4626,
+      "frame": 15,
+      "player": 1,
+      "edge": [
+        165,
+        166
+      ],
+      "faces": [
+        [
+          151,
+          166,
+          165
+        ],
+        [
+          165,
+          166,
+          181
+        ]
+      ],
+      "dominantBones": {
+        "151": "neck",
+        "165": "neck",
+        "166": "upper_arm_R",
+        "181": "neck"
+      }
+    },
+    {
+      "degrees": 179.68589544627469,
+      "clip": 4679,
+      "frame": 3,
+      "player": 2,
+      "edge": [
+        163,
+        164
+      ],
+      "faces": [
+        [
+          149,
+          164,
+          163
+        ],
+        [
+          163,
+          164,
+          179
+        ]
+      ],
+      "dominantBones": {
+        "149": "neck",
+        "163": "neck",
+        "164": "neck",
+        "179": "neck"
+      }
+    },
+    {
+      "degrees": 179.63916308153492,
+      "clip": 4607,
+      "frame": 5,
+      "player": 1,
+      "edge": [
+        14,
+        490
+      ],
+      "faces": [
+        [
+          490,
+          15,
+          14
+        ],
+        [
+          489,
+          490,
+          14
+        ]
+      ],
+      "dominantBones": {
+        "14": "pelvis",
+        "15": "pelvis",
+        "489": "thigh_R",
+        "490": "thigh_R"
+      }
+    },
+    {
+      "degrees": 179.60475146040446,
+      "clip": 4626,
+      "frame": 33,
+      "player": 1,
+      "edge": [
+        0,
+        314
+      ],
+      "faces": [
+        [
+          314,
+          1,
+          0
+        ],
+        [
+          313,
+          314,
+          0
+        ]
+      ],
+      "dominantBones": {
+        "0": "pelvis",
+        "1": "pelvis",
+        "313": "thigh_L",
+        "314": "thigh_L"
+      }
+    },
+    {
+      "degrees": 179.46191364426406,
+      "clip": 4626,
+      "frame": 20,
+      "player": 1,
+      "edge": [
+        123,
+        139
+      ],
+      "faces": [
+        [
+          122,
+          123,
+          139
+        ],
+        [
+          123,
+          140,
+          139
+        ]
+      ],
+      "dominantBones": {
+        "122": "spine_03",
+        "123": "spine_03",
+        "139": "upper_arm_R",
+        "140": "upper_arm_R"
+      }
+    },
+    {
+      "degrees": 179.44892950052372,
+      "clip": 4607,
+      "frame": 1,
+      "player": 1,
+      "edge": [
+        7,
+        320
+      ],
+      "faces": [
+        [
+          320,
+          321,
+          7
+        ],
+        [
+          320,
+          7,
+          6
+        ]
+      ],
+      "dominantBones": {
+        "6": "pelvis",
+        "7": "pelvis",
+        "320": "thigh_L",
+        "321": "thigh_L"
+      }
+    },
+    {
+      "degrees": 179.39774937415785,
+      "clip": 4626,
+      "frame": 31,
+      "player": 1,
+      "edge": [
+        0,
+        314
+      ],
+      "faces": [
+        [
+          314,
+          1,
+          0
+        ],
+        [
+          313,
+          314,
+          0
+        ]
+      ],
+      "dominantBones": {
+        "0": "pelvis",
+        "1": "pelvis",
+        "313": "thigh_L",
+        "314": "thigh_L"
+      }
+    },
+    {
+      "degrees": 179.12794273915537,
+      "clip": 4626,
+      "frame": 31,
+      "player": 2,
+      "edge": [
+        132,
+        655
+      ],
+      "faces": [
+        [
+          131,
+          132,
+          655
+        ],
+        [
+          132,
+          133,
+          655
+        ]
+      ],
+      "dominantBones": {
+        "131": "upper_arm_L",
+        "132": "upper_arm_L",
+        "133": "upper_arm_L",
+        "655": "upper_arm_L"
+      }
+    },
+    {
+      "degrees": 179.0987811056649,
+      "clip": 4626,
+      "frame": 34,
+      "player": 1,
+      "edge": [
+        0,
+        314
+      ],
+      "faces": [
+        [
+          314,
+          1,
+          0
+        ],
+        [
+          313,
+          314,
+          0
+        ]
+      ],
+      "dominantBones": {
+        "0": "pelvis",
+        "1": "pelvis",
+        "313": "thigh_L",
+        "314": "thigh_L"
+      }
+    },
+    {
+      "degrees": 179.033283170609,
+      "clip": 4626,
+      "frame": 22,
+      "player": 1,
+      "edge": [
+        123,
+        139
+      ],
+      "faces": [
+        [
+          123,
+          140,
+          139
+        ],
+        [
+          122,
+          123,
+          139
+        ]
+      ],
+      "dominantBones": {
+        "122": "spine_03",
+        "123": "spine_03",
+        "139": "upper_arm_R",
+        "140": "upper_arm_R"
+      }
+    },
+    {
+      "degrees": 179.00035370101475,
+      "clip": 4626,
+      "frame": 30,
+      "player": 1,
+      "edge": [
+        0,
+        314
+      ],
+      "faces": [
+        [
+          314,
+          1,
+          0
+        ],
+        [
+          313,
+          314,
+          0
+        ]
+      ],
+      "dominantBones": {
+        "0": "pelvis",
+        "1": "pelvis",
+        "313": "thigh_L",
+        "314": "thigh_L"
+      }
+    },
+    {
+      "degrees": 178.96434605974744,
+      "clip": 4607,
+      "frame": 19,
+      "player": 1,
+      "edge": [
+        161,
+        658
+      ],
+      "faces": [
+        [
+          161,
+          160,
+          658
+        ],
+        [
+          147,
+          161,
+          658
+        ]
+      ],
+      "dominantBones": {
+        "147": "upper_arm_L",
+        "160": "upper_arm_L",
+        "161": "neck",
+        "658": "upper_arm_L"
+      }
+    },
+    {
+      "degrees": 178.96434605974744,
+      "clip": 4626,
+      "frame": 1,
+      "player": 1,
+      "edge": [
+        161,
+        658
+      ],
+      "faces": [
+        [
+          161,
+          160,
+          658
+        ],
+        [
+          147,
+          161,
+          658
+        ]
+      ],
+      "dominantBones": {
+        "147": "upper_arm_L",
+        "160": "upper_arm_L",
+        "161": "neck",
+        "658": "upper_arm_L"
+      }
+    },
+    {
+      "degrees": 178.96434605974744,
+      "clip": 4679,
+      "frame": 1,
+      "player": 1,
+      "edge": [
+        161,
+        658
+      ],
+      "faces": [
+        [
+          161,
+          160,
+          658
+        ],
+        [
+          147,
+          161,
+          658
+        ]
+      ],
+      "dominantBones": {
+        "147": "upper_arm_L",
+        "160": "upper_arm_L",
+        "161": "neck",
+        "658": "upper_arm_L"
+      }
+    },
+    {
+      "degrees": 178.82439112781918,
+      "clip": 4607,
+      "frame": 4,
+      "player": 2,
+      "edge": [
+        151,
+        165
+      ],
+      "faces": [
+        [
+          151,
+          166,
+          165
+        ],
+        [
+          151,
+          165,
+          164
+        ]
+      ],
+      "dominantBones": {
+        "151": "neck",
+        "164": "neck",
+        "165": "neck",
+        "166": "neck"
+      }
+    },
+    {
+      "degrees": 178.4832539530666,
+      "clip": 4607,
+      "frame": 13,
+      "player": 1,
+      "edge": [
+        165,
+        166
+      ],
+      "faces": [
+        [
+          165,
+          166,
+          182
+        ],
+        [
+          151,
+          166,
+          165
+        ]
+      ],
+      "dominantBones": {
+        "151": "neck",
+        "165": "neck",
+        "166": "upper_arm_R",
+        "182": "neck"
+      }
+    },
+    {
+      "degrees": 178.4433382435348,
+      "clip": 4626,
+      "frame": 35,
+      "player": 1,
+      "edge": [
+        0,
+        314
+      ],
+      "faces": [
+        [
+          314,
+          1,
+          0
+        ],
+        [
+          313,
+          314,
+          0
+        ]
+      ],
+      "dominantBones": {
+        "0": "pelvis",
+        "1": "pelvis",
+        "313": "thigh_L",
+        "314": "thigh_L"
+      }
+    }
+  ],
+  "over150ByEdgeBones": {
+    "neck/neck": 107,
+    "pelvis/thigh_L": 42,
+    "upper_arm_L/upper_arm_L": 38,
+    "neck/spine_03": 31,
+    "pelvis/thigh_R": 29,
+    "spine_03/upper_arm_R": 28,
+    "forearm_R/forearm_R": 27,
+    "neck/upper_arm_R": 27,
+    "spine_03/upper_arm_L": 21,
+    "pelvis/pelvis": 20,
+    "neck/upper_arm_L": 15,
+    "fingers_L/thumb_01_L": 9,
+    "shin_L/shin_L": 7,
+    "fingers_L/fingers_L": 4,
+    "shin_R/shin_R": 4,
+    "fingers_R/hand_R": 3,
+    "forearm_R/upper_arm_R": 3,
+    "forearm_L/forearm_L": 3,
+    "upper_arm_R/upper_arm_R": 3,
+    "hand_R/thumb_01_R": 3,
+    "fingers_L/hand_L": 2,
+    "hand_L/thumb_01_L": 1
+  },
+  "over150ByEdge": {
+    "P1 [0, 314]": 24,
+    "P1 [14, 490]": 21,
+    "P1 [165, 166]": 21,
+    "P2 [173, 174]": 18,
+    "P1 [123, 139]": 18,
+    "P1 [1, 314]": 16,
+    "P1 [160, 658]": 14,
+    "P1 [128, 144]": 12,
+    "P2 [116, 132]": 9,
+    "P2 [792, 827]": 9,
+    "P2 [164, 165]": 9,
+    "P1 [907, 908]": 9,
+    "P2 [132, 655]": 9,
+    "P1 [14, 15]": 8,
+    "P1 [148, 162]": 8,
+    "P2 [161, 162]": 8,
+    "P1 [15, 490]": 8,
+    "P2 [151, 165]": 7,
+    "P1 [161, 658]": 7,
+    "P2 [123, 139]": 7,
+    "P2 [128, 144]": 6,
+    "P2 [162, 163]": 5,
+    "P2 [368, 369]": 5,
+    "P2 [132, 133]": 5,
+    "P2 [175, 190]": 5,
+    "P2 [133, 655]": 5,
+    "P2 [904, 905]": 4,
+    "P2 [905, 906]": 4,
+    "P2 [163, 178]": 4,
+    "P2 [147, 161]": 4,
+    "P2 [160, 658]": 4,
+    "P1 [165, 181]": 4,
+    "P1 [908, 909]": 4,
+    "P1 [977, 987]": 3,
+    "P2 [178, 193]": 3,
+    "P1 [10, 11]": 3,
+    "P2 [136, 150]": 3,
+    "P2 [137, 150]": 3,
+    "P2 [137, 151]": 3,
+    "P2 [161, 658]": 3,
+    "P1 [117, 132]": 3,
+    "P2 [165, 181]": 3,
+    "P2 [201, 202]": 3,
+    "P1 [197, 198]": 3,
+    "P2 [906, 907]": 3,
+    "P1 [116, 132]": 3,
+    "P2 [976, 1028]": 3,
+    "P1 [117, 133]": 3,
+    "P1 [7, 320]": 2,
+    "P1 [124, 139]": 2,
+    "P2 [143, 155]": 2,
+    "P2 [703, 712]": 2,
+    "P1 [136, 150]": 2,
+    "P1 [899, 909]": 2,
+    "P1 [773, 783]": 2,
+    "P2 [369, 370]": 2,
+    "P2 [158, 173]": 2,
+    "P1 [153, 154]": 2,
+    "P2 [117, 132]": 2,
+    "P1 [153, 169]": 2,
+    "P1 [812, 822]": 2,
+    "P1 [813, 822]": 2,
+    "P2 [534, 535]": 2,
+    "P2 [533, 534]": 2,
+    "P1 [905, 906]": 2,
+    "P1 [164, 165]": 2,
+    "P2 [171, 186]": 2,
+    "P2 [149, 163]": 2,
+    "P2 [153, 169]": 2,
+    "P2 [152, 862]": 2,
+    "P1 [3, 18]": 1,
+    "P1 [150, 151]": 1,
+    "P1 [151, 165]": 1,
+    "P2 [898, 908]": 1,
+    "P1 [201, 202]": 1,
+    "P1 [160, 161]": 1,
+    "P2 [170, 186]": 1,
+    "P1 [124, 140]": 1,
+    "P1 [170, 171]": 1,
+    "P1 [186, 201]": 1,
+    "P2 [147, 657]": 1,
+    "P2 [193, 194]": 1,
+    "P2 [12, 13]": 1,
+    "P2 [156, 157]": 1,
+    "P2 [157, 158]": 1,
+    "P1 [169, 170]": 1,
+    "P1 [170, 186]": 1,
+    "P2 [189, 190]": 1,
+    "P1 [149, 163]": 1,
+    "P1 [711, 712]": 1,
+    "P1 [153, 857]": 1,
+    "P1 [170, 185]": 1,
+    "P2 [185, 186]": 1,
+    "P2 [13, 28]": 1,
+    "P2 [4, 5]": 1,
+    "P2 [11, 12]": 1,
+    "P2 [9, 10]": 1,
+    "P1 [906, 907]": 1,
+    "P1 [12, 13]": 1,
+    "P1 [773, 825]": 1,
+    "P2 [5, 6]": 1,
+    "P2 [163, 164]": 1,
+    "P1 [144, 145]": 1,
+    "P1 [116, 131]": 1,
+    "P1 [172, 173]": 1,
+    "P2 [197, 198]": 1,
+    "P1 [11, 27]": 1
+  }
+}
