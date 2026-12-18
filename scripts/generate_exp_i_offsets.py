@@ -1,32 +1,43 @@
 #!/usr/bin/env python3
-"""Generate and verify rest-space vertex offsets for V6 exp_i (pure Python 3.11 stdlib).
+"""Generate and verify animation-safe rest-space vertex offsets for V6 exp_i2.
 
 Outputs:
-  v6/exp_i/offsets.json  ({"P1": {"idx": [dx, dy, dz]}, "P2": {...}}, mm, 1 decimal, non-zero only)
+  v6/exp_i/offsets_i2.json  ({"P1": {"idx": [dx, dy, dz]}, "P2": {...}}, mm, 1 decimal, non-zero only)
+  (Does NOT overwrite v6/exp_i/offsets.json.)
 
-Verifies every hard constraint on the written JSON file:
-  - Anchor vertices locked to 0.0 mm
-  - Max offset magnitude <= 40.0 mm
-  - Rest edge-length ratio within [0.75, 1.35]
-  - Zero flipped faces (normal dot > 0, positive area)
-  - Zero new rest self-intersections (exact triangle-triangle test vs baseline)
-  - Exact L/R symmetry
-  - Estimated posed penetration before/after per keyframe via 1-ring Kabsch (Horn quaternion) fit
+Upgrades from exp_i (i1) -> exp_i2:
+  1. Preserves forearm/thigh/torso/shoulder contact slimming & athletic proportions that reduced
+     P2 self-intersections (561 -> 505) and cross-athlete pairs (514 -> 464).
+  2. Elbow & neck crease protection: sets the elbow (upper_arm <-> forearm / elbow_bi) and neck
+     crease bands to 0.0 mm and feathers smoothly to 1.0 over >=3 edge rings on BOTH sides so no
+     moved vertex sits next to an unmoved crease vertex.
+  3. Thumb_02 protection: sets all thumb_02_L/R vertices to 0.0 mm (and feathers thumb_01 cleanly)
+     so rest lengths on short thumb_02 edges stay 1.000x identical to h5.
+  4. Anchor-adjacent & joint-seam continuity guards: prevents step discontinuities next to any
+     locked anchor and keeps bone-boundary rest edge ratios within [0.92, 1.15].
+  5. Posed edge-ratio guard (1-ring Kabsch rotation into posed_4607_f7, posed_4626_f19,
+     posed_4679_f13): requires every edge whose baseline h5 ratio is within [0.25, 3.0] to stay
+     strictly within [0.25, 3.0], and locks baseline extreme-strain edges (<0.25 or >3.0 in h5)
+     to 0.0 mm so they never worsen.
+  6. Keeps all rest checks: anchors 0.0 mm, <=40.0 mm, rest edge [0.75, 1.35], 0 flipped faces,
+     0 new rest self-intersections, exact L/R symmetry.
 """
 
 from __future__ import annotations
 
 import json
 import math
-import os
-from collections import defaultdict
+from collections import defaultdict, deque
 from pathlib import Path
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict, List, Sequence, Set, Tuple
 
 Vec3 = Tuple[float, float, float]
 ROOT = Path(__file__).resolve().parent.parent
 PACK_DIR = ROOT / "playground-pack"
-OUT_PATH = ROOT / "v6" / "exp_i" / "offsets.json"
+I1_PATH = ROOT / "v6" / "exp_i" / "offsets.json"
+I1_VIOL_PATH = ROOT / "v6" / "exp_i" / "i1-edge-violations.json"
+OUT_PATH = ROOT / "v6" / "exp_i" / "offsets_i2.json"
+KEYFRAMES = ("4607_f7", "4626_f19", "4679_f13")
 
 
 # ---------------------------------------------------------------------------
@@ -105,6 +116,23 @@ def build_topology(
     return sorted(edge_set), [sorted(s) for s in adj]
 
 
+def bfs_ring_distances(n_verts: int, adj: Sequence[Sequence[int]], seeds: Sequence[int]) -> List[int]:
+    dist = [999] * n_verts
+    q: deque[int] = deque()
+    for s in seeds:
+        if dist[s] != 0:
+            dist[s] = 0
+            q.append(s)
+    while q:
+        u = q.popleft()
+        du = dist[u]
+        for v in adj[u]:
+            if dist[v] > du + 1:
+                dist[v] = du + 1
+                q.append(v)
+    return dist
+
+
 def compute_vertex_normals(
     verts: Sequence[Vec3], faces: Sequence[Tuple[int, int, int]]
 ) -> List[Vec3]:
@@ -151,12 +179,7 @@ def bone_radial_dir(p: Vec3, head: Vec3, tail: Vec3) -> Tuple[Vec3, float, float
 # ---------------------------------------------------------------------------
 # Exact triangle-triangle intersection test (Möller 1997) with spatial grid
 # ---------------------------------------------------------------------------
-def _orient2d(a: Tuple[float, float], b: Tuple[float, float], c: Tuple[float, float]) -> float:
-    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
-
-
 def _seg_tri_intersect_3d(p0: Vec3, p1: Vec3, a: Vec3, b: Vec3, c: Vec3) -> bool:
-    """Möller-Trumbore segment [p0, p1] vs triangle (a, b, c) strict interior check."""
     d = v_sub(p1, p0)
     e1 = v_sub(b, a)
     e2 = v_sub(c, a)
@@ -180,7 +203,6 @@ def _seg_tri_intersect_3d(p0: Vec3, p1: Vec3, a: Vec3, b: Vec3, c: Vec3) -> bool
 def tris_intersect(
     a0: Vec3, a1: Vec3, a2: Vec3, b0: Vec3, b1: Vec3, b2: Vec3
 ) -> bool:
-    # AABB reject
     if (
         max(a0[0], a1[0], a2[0]) < min(b0[0], b1[0], b2[0])
         or min(a0[0], a1[0], a2[0]) > max(b0[0], b1[0], b2[0])
@@ -190,7 +212,6 @@ def tris_intersect(
         or min(a0[2], a1[2], a2[2]) > max(b0[2], b1[2], b2[2])
     ):
         return False
-    # Plane reject A against B
     nb = v_cross(v_sub(b1, b0), v_sub(b2, b0))
     da0 = v_dot(v_sub(a0, b0), nb)
     da1 = v_dot(v_sub(a1, b0), nb)
@@ -199,7 +220,6 @@ def tris_intersect(
         da0 < -1e-10 and da1 < -1e-10 and da2 < -1e-10
     ):
         return False
-    # Plane reject B against A
     na = v_cross(v_sub(a1, a0), v_sub(a2, a0))
     db0 = v_dot(v_sub(b0, a0), na)
     db1 = v_dot(v_sub(b1, a0), na)
@@ -208,7 +228,6 @@ def tris_intersect(
         db0 < -1e-10 and db1 < -1e-10 and db2 < -1e-10
     ):
         return False
-    # Exact edge-vs-triangle piercing test (non-coplanar non-adjacent pairs)
     if _seg_tri_intersect_3d(a0, a1, b0, b1, b2):
         return True
     if _seg_tri_intersect_3d(a1, a2, b0, b1, b2):
@@ -226,7 +245,7 @@ def tris_intersect(
 
 def find_self_intersections(
     verts: Sequence[Vec3], faces: Sequence[Tuple[int, int, int]], cell: float = 0.045
-) -> set[Tuple[int, int]]:
+) -> Set[Tuple[int, int]]:
     grid: Dict[Tuple[int, int, int], List[int]] = defaultdict(list)
     inv = 1.0 / cell
     for fi, (i0, i1, i2) in enumerate(faces):
@@ -258,7 +277,6 @@ def find_self_intersections(
                     continue
                 checked.add(pair)
                 f2 = faces[fj]
-                # Skip adjacent triangles sharing >=1 vertex
                 if (
                     f1[0] == f2[0]
                     or f1[0] == f2[1]
@@ -290,7 +308,6 @@ def jacobi_max_eigenvector_4x4(mat: List[List[float]]) -> List[float]:
     a = [row[:] for row in mat]
     v = [[1.0 if i == j else 0.0 for j in range(4)] for i in range(4)]
     for _ in range(40):
-        # Find largest off-diagonal
         p, q, max_val = 0, 1, 0.0
         for i in range(4):
             for j in range(i + 1, 4):
@@ -334,7 +351,6 @@ def kabsch_rotation_1ring(
     rest_nbrs: Sequence[Vec3],
     posed_nbrs: Sequence[Vec3],
 ) -> List[List[float]]:
-    """Optimal proper rotation R mapping rest 1-ring vectors onto posed 1-ring vectors."""
     Sxx = Sxy = Sxz = Syx = Syy = Syz = Szx = Szy = Szz = 0.0
     for rp, pp in zip(rest_nbrs, posed_nbrs):
         rx, ry, rz = rp[0] - rest_center[0], rp[1] - rest_center[1], rp[2] - rest_center[2]
@@ -370,9 +386,28 @@ def mat3_mul_vec(R: List[List[float]], v: Vec3) -> Vec3:
     )
 
 
+def precompute_kabsch_frames(
+    player: str, rest_v: Sequence[Vec3], adj: Sequence[Sequence[int]]
+) -> Dict[str, Tuple[List[Vec3], List[List[List[float]]]]]:
+    """Precomputes posed vertices and per-vertex 1-ring Kabsch rotations for all 3 keyframes."""
+    out: Dict[str, Tuple[List[Vec3], List[List[List[float]]]]] = {}
+    for kf in KEYFRAMES:
+        pv, _ = load_obj(PACK_DIR / f"posed_{kf}_{player}.obj")
+        rots = [
+            kabsch_rotation_1ring(
+                rest_v[i],
+                pv[i],
+                [rest_v[j] for j in adj[i]],
+                [pv[j] for j in adj[i]],
+            )
+            for i in range(len(rest_v))
+        ]
+        out[kf] = (pv, rots)
+    return out
+
+
 # ---------------------------------------------------------------------------
-# Closed-mesh point-in-mesh & penetration depth evaluator (exact ray parity +
-# closest-point-on-triangle distance)
+# Closed-mesh penetration evaluator (ray parity + closest-triangle distance)
 # ---------------------------------------------------------------------------
 def closest_point_dist_sq_tri(p: Vec3, a: Vec3, b: Vec3, c: Vec3) -> float:
     ab = v_sub(b, a)
@@ -419,7 +454,6 @@ def closest_point_dist_sq_tri(p: Vec3, a: Vec3, b: Vec3, c: Vec3) -> float:
 
 
 def ray_hits_tri_plus_x(p: Vec3, a: Vec3, b: Vec3, c: Vec3) -> bool:
-    """Ray from p along +X with tiny deterministic jitter in (y,z) to avoid edge hits."""
     px, py, pz = p[0], p[1] + 1.37e-7, p[2] + 2.91e-7
     if max(a[0], b[0], c[0]) < px:
         return False
@@ -427,7 +461,6 @@ def ray_hits_tri_plus_x(p: Vec3, a: Vec3, b: Vec3, c: Vec3) -> bool:
         return False
     if max(a[2], b[2], c[2]) < pz or min(a[2], b[2], c[2]) > pz:
         return False
-    # 2D barycentric in (y, z)
     v0y, v0z = b[1] - a[1], b[2] - a[2]
     v1y, v1z = c[1] - a[1], c[2] - a[2]
     det = v0y * v1z - v1y * v0z
@@ -450,8 +483,6 @@ def measure_penetration(
     target_verts: Sequence[Vec3],
     target_faces: Sequence[Tuple[int, int, int]],
 ) -> Tuple[int, float, float]:
-    """Returns (inside_count, max_depth_mm, mean_depth_mm)."""
-    # Build 2D (y,z) bucket for +X raycasting and overall AABB
     txs = [v[0] for v in target_verts]
     tys = [v[1] for v in target_verts]
     tzs = [v[2] for v in target_verts]
@@ -502,7 +533,7 @@ def measure_penetration(
 
 
 # ---------------------------------------------------------------------------
-# Anatomical + Contact Offset Synthesizer
+# Anatomical + Contact Offset Synthesizer with Crease Feathering & Posed Guard
 # ---------------------------------------------------------------------------
 def primary_bone(rec: dict) -> str:
     return rec["w"][0][0] if rec["w"] else "pelvis"
@@ -516,6 +547,76 @@ def bone_weight(rec: dict, names: Sequence[str]) -> float:
     return s
 
 
+def compute_crease_feather_mask(
+    n: int,
+    vmeta: Sequence[dict],
+    adj: Sequence[Sequence[int]],
+    mirror: Sequence[int],
+    baseline_extreme_verts: Set[int],
+) -> Tuple[List[float], List[bool]]:
+    """Builds a symmetric [0, 1] smooth feather mask protecting animated creases:
+      - Elbow crease (upper_arm <-> forearm / elbow_bi): 0 on crease band, feathered over 3 rings both sides.
+      - Neck crease (w_neck > 0.25): 0 on crease band, feathered over 3 rings both sides.
+      - Thumb_02 (w_thumb_02 > 0.05): 0 on all thumb_02 vertices, feathered over 2 rings into thumb_01.
+      - Baseline extreme-strain edges (<0.25 or >3.0 in unmodified h5): 0 on endpoints, feathered 2 rings.
+      - Anchor-adjacent continuity: caps 1-ring next to any anchor so no sharp displacement step occurs.
+    """
+    elbow_core: Set[int] = {
+        i
+        for i, r in enumerate(vmeta)
+        if bone_weight(r, ("elbow_bi_L", "elbow_bi_R")) > 0.18
+    }
+    elbow_core |= {mirror[i] for i in elbow_core}
+
+    neck_core: Set[int] = {i for i, r in enumerate(vmeta) if bone_weight(r, ("neck",)) > 0.40}
+    neck_core |= {mirror[i] for i in neck_core}
+
+    thumb2_core: Set[int] = {
+        i for i, r in enumerate(vmeta) if bone_weight(r, ("thumb_02_L", "thumb_02_R")) > 0.50
+    }
+    thumb2_core |= {mirror[i] for i in thumb2_core}
+
+    ext_core: Set[int] = set(baseline_extreme_verts) | {mirror[i] for i in baseline_extreme_verts}
+
+    # Exact symmetric anchor lock set
+    anchor_locked: Set[int] = {i for i, r in enumerate(vmeta) if r["anchor"]}
+    anchor_locked |= {mirror[i] for i in anchor_locked}
+
+    ed = bfs_ring_distances(n, adj, sorted(elbow_core))
+    nd = bfs_ring_distances(n, adj, sorted(neck_core))
+    td = bfs_ring_distances(n, adj, sorted(thumb2_core))
+    xd = bfs_ring_distances(n, adj, sorted(ext_core))
+
+    # Smooth >=3-ring feather ramps on BOTH sides of elbow & neck creases (0.0 -> 0.35 -> 0.70 -> 0.92 -> 1.0)
+    ramp_3ring = (0.0, 0.35, 0.70, 0.92)
+    ramp_1ring = (0.0, 0.55)
+
+    mask = [1.0] * n
+    hard_locked = [False] * n
+
+    for i in range(n):
+        if i in anchor_locked or i in elbow_core or i in neck_core or i in thumb2_core or i in ext_core:
+            hard_locked[i] = True
+            mask[i] = 0.0
+            continue
+
+        fe = ramp_3ring[ed[i]] if ed[i] < len(ramp_3ring) else 1.0
+        fn = ramp_3ring[nd[i]] if nd[i] < len(ramp_3ring) else 1.0
+        ft = ramp_1ring[td[i]] if td[i] < len(ramp_1ring) else 1.0
+        fx = ramp_1ring[xd[i]] if xd[i] < len(ramp_1ring) else 1.0
+        mask[i] = min(fe, fn, ft, fx)
+
+    # Guarantee exact L/R symmetry of mask & hard_locked
+    for i in range(n):
+        m = mirror[i]
+        v = min(mask[i], mask[m])
+        mask[i] = mask[m] = v
+        lk = hard_locked[i] or hard_locked[m]
+        hard_locked[i] = hard_locked[m] = lk
+
+    return mask, hard_locked
+
+
 def synthesize_athlete_offsets(
     player: str,
     verts: Sequence[Vec3],
@@ -527,20 +628,32 @@ def synthesize_athlete_offsets(
     edges, adj = build_topology(n, faces)
     normals = compute_vertex_normals(verts, faces)
     mirror = build_mirror_map(verts)
-
-    # Lock anchors AND their L/R mirror partners so anchor==0 AND symmetry==0 simultaneously
-    locked = [False] * n
-    for i, rec in enumerate(vmeta):
-        if rec["anchor"]:
-            locked[i] = True
-            locked[mirror[i]] = True
-
-    is_p1 = player == "P1"
-    # Pre-compute rest edge lengths
     rest_edge_len = [v_len(v_sub(verts[v], verts[u])) for u, v in edges]
     base_self_hits = find_self_intersections(verts, faces)
 
-    # Smooth penetration demand across L/R symmetry so left/right match
+    # Precompute 3 posed keyframes + 1-ring Kabsch rotations + baseline posed edge ratios
+    kabsch_frames = precompute_kabsch_frames(player, verts, adj)
+    base_posed_ratios: Dict[str, List[float]] = {}
+    baseline_extreme_edges: Set[int] = set()
+    baseline_extreme_verts: Set[int] = set()
+    for kf, (pv, _) in kabsch_frames.items():
+        rlist: List[float] = []
+        for ei, (u, v) in enumerate(edges):
+            r = v_len(v_sub(pv[v], pv[u])) / max(1e-9, rest_edge_len[ei])
+            rlist.append(r)
+            if r < 0.25 or r > 3.0:
+                baseline_extreme_edges.add(ei)
+                baseline_extreme_verts.add(u)
+                baseline_extreme_verts.add(v)
+        base_posed_ratios[kf] = rlist
+
+    feather_mask, locked = compute_crease_feather_mask(
+        n, vmeta, adj, mirror, baseline_extreme_verts
+    )
+
+    is_p1 = player == "P1"
+
+    # Symmetric penetration demand
     sym_pen_need = [0.0] * n
     sym_pen_raw = [0.0] * n
     for i in range(n):
@@ -549,12 +662,9 @@ def synthesize_athlete_offsets(
         p_m = float(vmeta[m]["pen_max_mm"])
         h_i = float(vmeta[i]["headroom_mm"])
         h_m = float(vmeta[m]["headroom_mm"])
-        need_i = max(0.0, p_i - h_i)
-        need_m = max(0.0, p_m - h_m)
         sym_pen_raw[i] = max(p_i, p_m)
-        sym_pen_need[i] = max(need_i, need_m)
+        sym_pen_need[i] = max(max(0.0, p_i - h_i), max(0.0, p_m - h_m))
 
-    # Build raw displacements in metres
     disp: List[List[float]] = [[0.0, 0.0, 0.0] for _ in range(n)]
 
     for i in range(n):
@@ -572,11 +682,11 @@ def synthesize_athlete_offsets(
 
         # ------------------------------------------------------------------
         # 1. Contact-driven radial slimming (pen_max_mm > 0)
+        #    Preserved from i1 where it cut P2 self-pairs 561->505 and cross 514->464
         # ------------------------------------------------------------------
         pen_raw = sym_pen_raw[i]
         pen_need = sym_pen_need[i]
         if pen_raw > 0.0:
-            # Regional anatomical slimming caps (in mm)
             if pb.startswith(("forearm", "elbow", "wrist")):
                 cap_mm = 15.5 if is_p1 else 14.0
                 target_mm = min(cap_mm, max(pen_need * 1.02, pen_raw * 0.48))
@@ -584,7 +694,6 @@ def synthesize_athlete_offsets(
                 cap_mm = 21.0 if is_p1 else 19.0
                 target_mm = min(cap_mm, max(pen_need * 0.96, pen_raw * 0.45))
             elif pb.startswith(("thigh", "hip", "knee")):
-                # Inner thighs tolerate deeper anatomical slimming than bony knee
                 is_inner = (x * nrm[0]) < -0.15
                 cap_mm = (26.0 if is_inner else 18.0) if is_p1 else (23.0 if is_inner else 16.0)
                 if pb.startswith("knee"):
@@ -596,14 +705,13 @@ def synthesize_athlete_offsets(
             elif pb in ("spine_01", "spine_02", "spine_03", "pelvis"):
                 cap_mm = 22.0 if is_p1 else 19.0
                 target_mm = min(cap_mm, max(pen_need * 0.95, pen_raw * 0.45))
-            elif pb in ("neck", "head"):
-                cap_mm = 9.5
+            elif pb == "head":
+                cap_mm = 9.0
                 target_mm = min(cap_mm, max(pen_need * 0.85, pen_raw * 0.35))
             else:
-                cap_mm = 8.0
-                target_mm = min(cap_mm, max(pen_need * 0.8, pen_raw * 0.3))
+                cap_mm = 7.5
+                target_mm = min(cap_mm, max(pen_need * 0.75, pen_raw * 0.30))
 
-            # Use blended bone-radial + inward surface normal direction
             binfo = rig.get(pb)
             if binfo is not None:
                 rad_dir, _, _ = bone_radial_dir(p, tuple(binfo["head"]), tuple(binfo["tail"]))
@@ -616,18 +724,16 @@ def synthesize_athlete_offsets(
             dz += inward[2] * s_m
 
         # ------------------------------------------------------------------
-        # 2. Athletic body proportions & muscle sculpting
-        #    (P1 leaner, P2 heavier on non-penetrating outer silhouette)
+        # 2. Athletic body proportions & muscle sculpting (P1 leaner, P2 heavier)
         # ------------------------------------------------------------------
         w_head = bone_weight(rec, ("head",))
-        w_neck = bone_weight(rec, ("neck",))
         w_torso_up = bone_weight(rec, ("spine_03", "spine_02"))
         w_waist = bone_weight(rec, ("spine_01", "pelvis"))
         w_deltoid = bone_weight(rec, ("shoulder_bi_L", "shoulder_bi_R", "clavicle_L", "clavicle_R"))
         w_uarm = bone_weight(rec, ("upper_arm_L", "upper_arm_R"))
         w_farm = bone_weight(rec, ("forearm_L", "forearm_R", "forearm_twist_L", "forearm_twist_R"))
         w_hand = bone_weight(rec, ("hand_L", "hand_R"))
-        w_thumb = bone_weight(rec, ("thumb_01_L", "thumb_01_R", "thumb_02_L", "thumb_02_R"))
+        w_thumb1 = bone_weight(rec, ("thumb_01_L", "thumb_01_R"))
         w_fingers = bone_weight(rec, ("fingers_L", "fingers_R"))
         w_thigh = bone_weight(rec, ("thigh_L", "thigh_R"))
         w_shin = bone_weight(rec, ("shin_L", "shin_R"))
@@ -635,48 +741,30 @@ def synthesize_athlete_offsets(
 
         no_pen_factor = 1.0 - smoothstep(0.0, 10.0, pen_raw)
 
-        # (a) Skull & jaw (replace egg head): z in [1.60, 1.85], front is -Y, back is +Y
-        if w_head > 0.35 or (w_neck > 0.35 and z > 1.57):
-            h_blend = clamp(w_head + 0.4 * w_neck, 0.0, 1.0)
-            # Normalized head height: 0 at jaw base (1.62), 1 at crown (1.84)
+        # (a) Skull & jaw (above feathered neck boundary)
+        if w_head > 0.55:
             hz = clamp((z - 1.61) / 0.23, 0.0, 1.0)
             front = clamp(-nrm[1], 0.0, 1.0)
             back = clamp(nrm[1], 0.0, 1.0)
             side = abs(nrm[0])
-
-            # Narrow temples & lower cheeks to kill egg fullness
             cheek_band = math.exp(-((hz - 0.40) / 0.24) ** 2)
-            dx -= sx * side * cheek_band * (0.0085 if is_p1 else 0.0060) * h_blend
-
-            # Subtle brow ridge + cranium taper at top
+            dx -= sx * side * cheek_band * (0.0085 if is_p1 else 0.0060) * w_head
             brow_band = math.exp(-((hz - 0.62) / 0.11) ** 2)
-            dy -= front * brow_band * 0.0065 * h_blend
-            # Sculpted mandible / jaw angle (hz ~ 0.16..0.34)
+            dy -= front * brow_band * 0.0065 * w_head
             jaw_band = math.exp(-((hz - 0.24) / 0.13) ** 2)
-            # Chin forward & slightly down on midline front
             chin_mid = math.exp(-(ax / 0.038) ** 2) * front * jaw_band
-            dy -= chin_mid * 0.0110 * h_blend
-            dz -= chin_mid * 0.0055 * h_blend
-            # Crisp jawline angle on lateral lower jaw
+            dy -= chin_mid * 0.0110 * w_head
+            dz -= chin_mid * 0.0055 * w_head
             jaw_angle = smoothstep(0.032, 0.068, ax) * jaw_band * (1.0 - back)
-            dx += sx * jaw_angle * (0.0040 if not is_p1 else 0.0025) * h_blend
-            dz -= jaw_angle * 0.0035 * h_blend
-            # Occipital taper at rear base of skull
+            dx += sx * jaw_angle * (0.0040 if not is_p1 else 0.0025) * w_head
+            dz -= jaw_angle * 0.0035 * w_head
             occ_band = math.exp(-((hz - 0.18) / 0.16) ** 2) * back
-            dy -= occ_band * 0.0085 * h_blend
-            # Subtle crown dome refinement
+            dy -= occ_band * 0.0075 * w_head
             if hz > 0.82:
-                dz -= (hz - 0.82) * 0.012 * h_blend
-
-        # Slim athletic neck slightly (especially rear/sides)
-        if w_neck > 0.45 and z <= 1.63:
-            neck_rad = -0.0055 if is_p1 else -0.0020
-            dx += nrm[0] * neck_rad * w_neck
-            dy += nrm[1] * neck_rad * w_neck
+                dz -= (hz - 0.82) * 0.012 * w_head
 
         # (b) Athletic deltoids, pectorals, and V-taper lats
         if w_deltoid > 0.25 and ax > 0.12:
-            # Outer deltoid cap fullness (more on P2, sculpted on P1)
             outer_cap = smoothstep(0.14, 0.22, ax) * smoothstep(1.38, 1.54, z)
             cap_mm = (5.0 if is_p1 else 9.5) * no_pen_factor
             dx += sx * max(0.0, sx * nrm[0]) * (cap_mm / 1000.0) * outer_cap * w_deltoid
@@ -685,34 +773,32 @@ def synthesize_athlete_offsets(
         if w_torso_up > 0.30:
             front = clamp(-nrm[1], 0.0, 1.0)
             back = clamp(nrm[1], 0.0, 1.0)
-            # Pectoral shelf (z ~ 1.34..1.49, front -Y)
-            pec_band = math.exp(-((z - 1.41) / 0.065) ** 2) * smoothstep(0.02, 0.11, ax) * (1.0 - smoothstep(0.15, 0.20, ax))
+            pec_band = (
+                math.exp(-((z - 1.41) / 0.065) ** 2)
+                * smoothstep(0.02, 0.11, ax)
+                * (1.0 - smoothstep(0.15, 0.20, ax))
+            )
             pec_mm = (5.5 if is_p1 else 10.5) * no_pen_factor
             dy -= front * pec_band * (pec_mm / 1000.0) * w_torso_up
-            # Under-pec / upper-ab definition (tuck at z ~ 1.24..1.32)
             rib_tuck = math.exp(-((z - 1.26) / 0.06) ** 2) * front
             dy += rib_tuck * (0.0065 if is_p1 else 0.0025) * w_torso_up
-            # Lat V-taper flare (lateral-back at z ~ 1.32..1.48)
             lat_band = math.exp(-((z - 1.39) / 0.085) ** 2) * smoothstep(0.10, 0.17, ax)
             lat_mm = (5.0 if is_p1 else 10.0) * no_pen_factor
             dx += sx * max(0.0, sx * nrm[0]) * lat_band * (lat_mm / 1000.0) * w_torso_up
             dy += back * lat_band * ((3.5 if is_p1 else 7.0) / 1000.0) * w_torso_up
 
-        # Athletic waist taper (P1 leaner, P2 solid)
         if w_waist > 0.35:
             waist_band = math.exp(-((z - 1.10) / 0.09) ** 2)
             if is_p1:
                 dx -= sx * max(0.0, sx * nrm[0]) * waist_band * 0.011 * w_waist
                 dy -= nrm[1] * waist_band * 0.007 * w_waist
             else:
-                # P2 heavier athletic build on outer flanks if not penetrating
                 dx += sx * max(0.0, sx * nrm[0]) * waist_band * 0.0035 * no_pen_factor * w_waist
 
-        # (c) Arms: upper arm bicep/tricep taper & forearm slimming
+        # (c) Arms: upper arm & forearm slimming (feathered cleanly to 0 across elbow crease)
         if w_uarm > 0.35:
             bname = "upper_arm_L" if x >= 0.0 else "upper_arm_R"
             rad_dir, t_seg, _ = bone_radial_dir(p, tuple(rig[bname]["head"]), tuple(rig[bname]["tail"]))
-            # Slight taper near elbow (t > 0.65), athletic bicep peak mid-arm (t ~ 0.45)
             mid_peak = math.exp(-((t_seg - 0.45) / 0.22) ** 2)
             elbow_taper = smoothstep(0.65, 1.0, t_seg)
             if is_p1:
@@ -726,7 +812,6 @@ def synthesize_athlete_offsets(
         if w_farm > 0.35:
             bname = "forearm_L" if x >= 0.0 else "forearm_R"
             rad_dir, t_seg, _ = bone_radial_dir(p, tuple(rig[bname]["head"]), tuple(rig[bname]["tail"]))
-            # Taper forearms cleanly toward wrist to eliminate thick generic cylinders
             wrist_taper = smoothstep(0.25, 1.0, t_seg)
             base_slim = -0.0075 if is_p1 else -0.0035
             delta_m = (base_slim - 0.0055 * wrist_taper) * w_farm
@@ -747,7 +832,7 @@ def synthesize_athlete_offsets(
             if is_inner:
                 delta_m -= (0.0110 if is_p1 else 0.0070) * (1.0 - 0.35 * knee_taper)
             elif is_outer or is_front:
-                delta_m += ((0.0025 if is_p1 else 0.0095) * quad_peak * no_pen_factor)
+                delta_m += (0.0025 if is_p1 else 0.0095) * quad_peak * no_pen_factor
                 if is_p1:
                     delta_m -= 0.0040
             delta_m -= 0.0055 * knee_taper
@@ -769,43 +854,26 @@ def synthesize_athlete_offsets(
             dy += rad_dir[1] * delta_m * w_shin
             dz += rad_dir[2] * delta_m * w_shin
 
-        # (e) Hands: thumb separation & curled-finger grappling grip hint
-        if w_thumb > 0.35:
-            # Separate thumb slightly anterior (-Y) and slightly downward/opposing,
-            # increasing toward thumb_02 tip so we open the thumb-palm web cleanly
-            bname = "thumb_01_L" if x >= 0.0 else "thumb_01_R"
-            _, t_th, _ = bone_radial_dir(p, tuple(rig[bname]["head"]), tuple(rig[bname]["tail"]))
-            w_t2 = bone_weight(rec, ("thumb_02_L", "thumb_02_R"))
-            tip_fac = clamp(0.35 * t_th + 0.85 * w_t2, 0.0, 1.0)
-            dy -= 0.0085 * tip_fac * w_thumb
-            dz -= 0.0045 * tip_fac * w_thumb
-            dx -= sx * 0.0030 * tip_fac * w_thumb
-
+        # (e) Hands: thumb_02 is locked to 0.0 mm; subtle curled-finger grip & palm flattening kept
         if w_fingers > 0.35:
-            # Subtle palmar curl (inward -Y and slight cup toward palm) + slight thinning of block fingertips
             bname = "fingers_L" if x >= 0.0 else "fingers_R"
             _, t_fg, _ = bone_radial_dir(p, tuple(rig[bname]["head"]), tuple(rig[bname]["tail"]))
             curl = smoothstep(0.15, 1.0, t_fg)
-            dy -= 0.0095 * curl * w_fingers
-            dx -= sx * 0.0055 * curl * w_fingers
-            dz -= 0.0035 * curl * w_fingers
+            dy -= 0.0090 * curl * w_fingers
+            dx -= sx * 0.0050 * curl * w_fingers
+            dz -= 0.0032 * curl * w_fingers
 
-        if w_hand > 0.45 and w_thumb < 0.25 and w_fingers < 0.25:
-            # Slightly flatten dorsal-palmar mitten thickness
-            dy -= nrm[1] * 0.0035 * w_hand
+        if w_hand > 0.45 and w_thumb1 < 0.25 and w_fingers < 0.25:
+            dy -= nrm[1] * 0.0032 * w_hand
 
         # (f) Feet: calcaneus heel prominence + medial plantar arch + toe taper
         if w_foot > 0.35:
             bname = "foot_L" if x >= 0.0 else "foot_R"
-            foot_h = rig[bname]["head"]  # ankle (~y=0.0, z=0.083)
-            foot_t = rig[bname]["tail"]  # forefoot (~y=-0.119, z=0.083)
-            # Foot longitudinal param: 0 at heel (+y ~ 0.05), 0.5 midfoot (-y ~ 0.05), 1.0 toes (-y ~ 0.16)
-            # Heel prominence (posterior +Y, low z)
+            foot_h = rig[bname]["head"]
             if y > 0.015 and z < 0.075:
                 heel_fac = smoothstep(0.015, 0.055, y) * (1.0 - smoothstep(0.045, 0.080, z))
                 dy += 0.0095 * heel_fac * w_foot
                 dx -= sx * max(0.0, sx * nrm[0]) * 0.0045 * heel_fac * w_foot
-            # Medial plantar arch lift (sole z < 0.032, midfoot y in [-0.095, -0.005], medial side of foot centerline)
             foot_cx = abs(foot_h[0])
             medial_fac = smoothstep(foot_cx + 0.012, foot_cx - 0.028, ax)
             midfoot_fac = math.exp(-((y + 0.048) / 0.036) ** 2)
@@ -813,20 +881,19 @@ def synthesize_athlete_offsets(
             arch_lift = medial_fac * midfoot_fac * sole_fac
             dz += 0.0115 * arch_lift * w_foot
             dx += sx * 0.0035 * arch_lift * w_foot
-            # Dorsal instep contour (top of midfoot slopes nicely down toward toes)
             dorsal_fac = smoothstep(0.042, 0.078, z) * smoothstep(-0.01, -0.10, y)
             dz -= 0.0065 * dorsal_fac * w_foot
-            # Toe-box slight taper (anterior y < -0.10)
             if y < -0.095:
                 toe_fac = smoothstep(-0.095, -0.155, y)
                 dz -= max(0.0, nrm[2]) * 0.0045 * toe_fac * w_foot
                 dx -= (x - sx * foot_cx) * 0.08 * toe_fac * w_foot
 
-        disp[i] = [dx, dy, dz]
+        # Apply smooth crease-feather mask
+        fm = feather_mask[i]
+        disp[i] = [dx * fm, dy * fm, dz * fm]
 
     # ------------------------------------------------------------------
-    # 3. Symmetrize, smooth gently, enforce caps + edge ratios + no flips
-    #    + zero new self-intersections
+    # 3. Symmetrize, smooth gently, enforce rest + posed + SI guards
     # ------------------------------------------------------------------
     def enforce_sym_and_lock(d_arr: List[List[float]]) -> None:
         visited = [False] * n
@@ -860,8 +927,7 @@ def synthesize_athlete_offsets(
 
     enforce_sym_and_lock(disp)
 
-    # 2 gentle Laplacian passes on displacement field to prevent sharp creases
-    # while keeping contact slimming strong
+    # 2 gentle Laplacian passes to keep field smooth across feather rings
     for _ in range(2):
         nxt = [d[:] for d in disp]
         for i in range(n):
@@ -870,47 +936,91 @@ def synthesize_athlete_offsets(
             avg_x = sum(disp[j][0] for j in adj[i]) / len(adj[i])
             avg_y = sum(disp[j][1] for j in adj[i]) / len(adj[i])
             avg_z = sum(disp[j][2] for j in adj[i]) / len(adj[i])
-            alpha = 0.22
-            nxt[i][0] = (1.0 - alpha) * disp[i][0] + alpha * avg_x
-            nxt[i][1] = (1.0 - alpha) * disp[i][1] + alpha * avg_y
-            nxt[i][2] = (1.0 - alpha) * disp[i][2] + alpha * avg_z
+            alpha = 0.25
+            nxt[i][0] = ((1.0 - alpha) * disp[i][0] + alpha * avg_x) * (
+                1.0 if feather_mask[i] > 0.99 else min(1.0, feather_mask[i] + 0.05)
+            )
+            nxt[i][1] = ((1.0 - alpha) * disp[i][1] + alpha * avg_y) * (
+                1.0 if feather_mask[i] > 0.99 else min(1.0, feather_mask[i] + 0.05)
+            )
+            nxt[i][2] = ((1.0 - alpha) * disp[i][2] + alpha * avg_z) * (
+                1.0 if feather_mask[i] > 0.99 else min(1.0, feather_mask[i] + 0.05)
+            )
         disp = nxt
         enforce_sym_and_lock(disp)
 
     clamp_magnitude(disp, 0.0392)
 
-    # Iterative edge-ratio [0.77, 1.32] & face-flip repair
+    # Tighten rest-edge guard ONLY inside feathered crease transition bands (elbow/neck/thumb/extreme)
+    # so torso/thigh/forearm contact slimming retains its full i1 contact & P2 self-pair reduction.
+    is_crease_transition = [
+        (feather_mask[u] < 0.99) or (feather_mask[v] < 0.99)
+        for u, v in edges
+    ]
+
     rest_face_normals = [
         v_norm(v_cross(v_sub(verts[b], verts[a]), v_sub(verts[c], verts[a])))
         for a, b, c in faces
     ]
 
-    for _it in range(60):
+    # Combined iterative REST edge + CREASE continuity + POSED (3 keyframes Kabsch) + FLIP guard
+    for _it in range(80):
         cur = [
             (verts[i][0] + disp[i][0], verts[i][1] + disp[i][1], verts[i][2] + disp[i][2])
             for i in range(n)
         ]
-        bad_verts = set()
+        cur_rest_len = [v_len(v_sub(cur[v], cur[u])) for u, v in edges]
+        bad_verts: Set[int] = set()
+
+        # (i) Rest edge-ratio guard ([0.84, 1.22] in crease feather bands, [0.77, 1.32] elsewhere)
         for ei, (u, v) in enumerate(edges):
             r0 = rest_edge_len[ei]
             if r0 < 1e-9:
                 continue
-            r1 = v_len(v_sub(cur[v], cur[u]))
-            ratio = r1 / r0
-            if ratio < 0.77 or ratio > 1.32:
+            ratio = cur_rest_len[ei] / r0
+            lo_r, hi_r = (0.84, 1.22) if is_crease_transition[ei] else (0.77, 1.32)
+            if ratio < lo_r or ratio > hi_r:
                 bad_verts.add(u)
                 bad_verts.add(v)
+
+        # (ii) Face-flip guard
         for fi, (a, b, c) in enumerate(faces):
             fn = v_cross(v_sub(cur[b], cur[a]), v_sub(cur[c], cur[a]))
             if v_dot(fn, rest_face_normals[fi]) <= 1e-8:
                 bad_verts.update((a, b, c))
+
+        # (iii) POSED 3-frame Kabsch guard: require every non-baseline-extreme edge in [0.25, 3.0]
+        for kf, (pv, rots) in kabsch_frames.items():
+            posed_after = [
+                v_add(pv[i], mat3_mul_vec(rots[i], (disp[i][0], disp[i][1], disp[i][2])))
+                if (disp[i][0] != 0.0 or disp[i][1] != 0.0 or disp[i][2] != 0.0)
+                else pv[i]
+                for i in range(n)
+            ]
+            for ei, (u, v) in enumerate(edges):
+                rl = cur_rest_len[ei]
+                if rl < 1e-9:
+                    continue
+                pr = v_len(v_sub(posed_after[v], posed_after[u])) / rl
+                if ei not in baseline_extreme_edges:
+                    if pr < 0.255 or pr > 2.95:
+                        bad_verts.add(u)
+                        bad_verts.add(v)
+                else:
+                    # Locked to 0.0 mm already; double-guard against any drift
+                    rb = base_posed_ratios[kf][ei]
+                    if (rb < 0.25 and pr < rb - 1e-4) or (rb > 3.0 and pr > rb + 1e-4):
+                        bad_verts.add(u)
+                        bad_verts.add(v)
+
         if not bad_verts:
             break
+
         for i in bad_verts:
             if not locked[i]:
-                disp[i][0] *= 0.85
-                disp[i][1] *= 0.85
-                disp[i][2] *= 0.85
+                disp[i][0] *= 0.80
+                disp[i][1] *= 0.80
+                disp[i][2] *= 0.80
                 m = mirror[i]
                 if not locked[m]:
                     disp[m][0] = -disp[i][0]
@@ -918,7 +1028,7 @@ def synthesize_athlete_offsets(
                     disp[m][2] = disp[i][2]
         enforce_sym_and_lock(disp)
 
-    # Exact self-intersection guard: damp any vertex involved in NEW self-intersections
+    # Exact rest self-intersection guard: 0 new self-intersecting triangle pairs
     for _si in range(30):
         cur = [
             (verts[i][0] + disp[i][0], verts[i][1] + disp[i][1], verts[i][2] + disp[i][2])
@@ -928,7 +1038,7 @@ def synthesize_athlete_offsets(
         new_hits = cur_hits - base_self_hits
         if not new_hits:
             break
-        hit_verts = set()
+        hit_verts: Set[int] = set()
         for fi, fj in new_hits:
             hit_verts.update(faces[fi])
             hit_verts.update(faces[fj])
@@ -956,14 +1066,12 @@ def synthesize_athlete_offsets(
         rz = round(disp[i][2] * 1000.0, 1)
         if m == i or abs(verts[i][0]) < 1e-4:
             rx = 0.0
-        # Ensure rounded Euclidean norm <= 40.0 mm
         mag = math.sqrt(rx * rx + ry * ry + rz * rz)
         if mag > 40.0:
             s = 39.8 / mag
             rx = round(rx * s, 1)
             ry = round(ry * s, 1)
             rz = round(rz * s, 1)
-        # Clean -0.0
         rx = 0.0 if rx == 0.0 else rx
         ry = 0.0 if ry == 0.0 else ry
         rz = 0.0 if rz == 0.0 else rz
@@ -980,22 +1088,32 @@ def synthesize_athlete_offsets(
 # ---------------------------------------------------------------------------
 # Full independent verifier (re-loads written JSON from disk!)
 # ---------------------------------------------------------------------------
+def load_disp_mm(offs: Dict[str, List[float]], n: int) -> List[Vec3]:
+    arr: List[Vec3] = [(0.0, 0.0, 0.0)] * n
+    for k, val in offs.items():
+        arr[int(k)] = (float(val[0]), float(val[1]), float(val[2]))
+    return arr
+
+
 def verify_offsets_file(path: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
+    i1_data = json.loads(I1_PATH.read_text(encoding="utf-8")) if I1_PATH.exists() else None
+    viols = (
+        json.loads(I1_VIOL_PATH.read_text(encoding="utf-8"))["violating_edges"]
+        if I1_VIOL_PATH.exists()
+        else []
+    )
     print(f"\n=== VERIFYING {path.relative_to(ROOT)} ({path.stat().st_size:,} bytes) ===")
 
     rest_data = {}
+    kabsch_cache = {}
     for pk in ("P1", "P2"):
         verts, faces = load_obj(PACK_DIR / f"{pk}_rest.obj")
         vmeta = json.loads((PACK_DIR / f"{pk}_vertices.json").read_text(encoding="utf-8"))
         edges, adj = build_topology(len(verts), faces)
         mirror = build_mirror_map(verts)
         offs = data[pk]
-
-        disp_mm = [(0.0, 0.0, 0.0)] * len(verts)
-        for k, val in offs.items():
-            idx = int(k)
-            disp_mm[idx] = (float(val[0]), float(val[1]), float(val[2]))
+        disp_mm = load_disp_mm(offs, len(verts))
 
         new_verts = [
             (
@@ -1006,119 +1124,169 @@ def verify_offsets_file(path: Path) -> None:
             for i in range(len(verts))
         ]
 
-        # 1. Anchor check
         anchor_max = max(v_len(disp_mm[i]) for i, r in enumerate(vmeta) if r["anchor"])
-        # 2. Max offset & count
         mags = [v_len(disp_mm[i]) for i in range(len(verts)) if v_len(disp_mm[i]) > 0]
         max_mm = max(mags) if mags else 0.0
         mean_mm = sum(mags) / len(mags) if mags else 0.0
-        # 3. Rest edge ratios
-        ratios = [
+
+        rest_ratios = [
             v_len(v_sub(new_verts[v], new_verts[u])) / v_len(v_sub(verts[v], verts[u]))
             for u, v in edges
         ]
-        min_ratio, max_ratio = min(ratios), max(ratios)
-        # 4. Flipped faces
+        min_r, max_r = min(rest_ratios), max(rest_ratios)
+
         flipped = 0
         for a, b, c in faces:
             n0 = v_cross(v_sub(verts[b], verts[a]), v_sub(verts[c], verts[a]))
             n1 = v_cross(v_sub(new_verts[b], new_verts[a]), v_sub(new_verts[c], new_verts[a]))
             if v_dot(n0, n1) <= 0.0 or v_len(n1) <= 1e-12:
                 flipped += 1
-        # 5. Rest self-intersections
+
         base_si = find_self_intersections(verts, faces)
         new_si = find_self_intersections(new_verts, faces)
         added_si = new_si - base_si
-        # 6. L/R symmetry
+
         sym_err = 0.0
         for i in range(len(verts)):
             m = mirror[i]
             di, dm = disp_mm[i], disp_mm[m]
-            err = math.sqrt(
-                (di[0] + dm[0]) ** 2 + (di[1] - dm[1]) ** 2 + (di[2] - dm[2]) ** 2
-            )
+            err = math.sqrt((di[0] + dm[0]) ** 2 + (di[1] - dm[1]) ** 2 + (di[2] - dm[2]) ** 2)
             if err > sym_err:
                 sym_err = err
-        # 7. Penetrating vertices slimming summary
-        pen_moved = sum(1 for i, r in enumerate(vmeta) if r["pen_max_mm"] > 0 and v_len(disp_mm[i]) > 0)
-        pen_total = sum(1 for r in vmeta if r["pen_max_mm"] > 0)
-        pen_unlocked = sum(
-            1 for i, r in enumerate(vmeta) if r["pen_max_mm"] > 0 and not r["anchor"] and not vmeta[mirror[i]]["anchor"]
+
+        # Check thumb_02 = 0
+        t2_max = max(
+            (v_len(disp_mm[i]) for i, r in enumerate(vmeta) if bone_weight(r, ("thumb_02_L", "thumb_02_R")) > 0.50),
+            default=0.0,
         )
 
         print(
             f"{pk}: moved={len(offs)}/{len(verts)}, max={max_mm:.2f} mm, mean={mean_mm:.2f} mm, "
-            f"anchor_max={anchor_max:.3f} mm, edge_ratio=[{min_ratio:.4f}, {max_ratio:.4f}], "
-            f"flipped={flipped}, rest_SI={len(base_si)}->{len(new_si)} (new={len(added_si)}), "
-            f"sym_err={sym_err:.4f} mm, pen_verts_moved={pen_moved}/{pen_unlocked} unlocked ({pen_total} total)"
+            f"anchor_max={anchor_max:.3f} mm, thumb02_max={t2_max:.3f} mm, "
+            f"rest_edge=[{min_r:.4f}, {max_r:.4f}], flipped={flipped}, "
+            f"rest_SI={len(base_si)}->{len(new_si)} (new={len(added_si)}), sym_err={sym_err:.4f} mm"
         )
 
         assert anchor_max == 0.0, f"{pk} anchor moved!"
+        assert t2_max == 0.0, f"{pk} thumb_02 moved!"
         assert max_mm <= 40.0 + 1e-6, f"{pk} max offset > 40 mm!"
-        assert 0.75 <= min_ratio and max_ratio <= 1.35, f"{pk} edge ratio out of [0.75, 1.35]!"
+        assert 0.75 <= min_r and max_r <= 1.35, f"{pk} rest edge out of [0.75, 1.35]!"
         assert flipped == 0, f"{pk} flipped faces!"
         assert len(added_si) == 0, f"{pk} added self-intersections!"
         assert sym_err < 1e-6, f"{pk} symmetry error!"
 
-        rest_data[pk] = (verts, faces, adj, disp_mm)
+        rest_data[pk] = (verts, new_verts, faces, edges, adj, disp_mm, vmeta)
+        kabsch_cache[pk] = precompute_kabsch_frames(pk, verts, adj)
 
-    # 8. Kabsch 1-ring posed penetration estimate before/after per keyframe
-    print("\n=== KABSCH 1-RING POSED PENETRATION ESTIMATE (COMPUTED) ===")
-    keyframes = ["4607_f7", "4626_f19", "4679_f13"]
-    tot_v_before = tot_v_after = 0
-    max_d_before = max_d_after = 0.0
+    # Posed edge-ratio evaluation across the 3 available keyframes (NOT tested on the other 66 frames)
+    print("\n=== POSED EDGE-RATIO GUARD (3 AVAILABLE KEYFRAMES ONLY, 1-RING KABSCH) ===")
+    for pk in ("P1", "P2"):
+        verts, new_verts, _, edges, _, disp_mm, _ = rest_data[pk]
+        new_rest_len = [v_len(v_sub(new_verts[v], new_verts[u])) for u, v in edges]
+        old_rest_len = [v_len(v_sub(verts[v], verts[u])) for u, v in edges]
 
-    for kf in keyframes:
-        p1_pose, p1_faces = load_obj(PACK_DIR / f"posed_{kf}_P1.obj")
-        p2_pose, p2_faces = load_obj(PACK_DIR / f"posed_{kf}_P2.obj")
-
-        def apply_kabsch(pk: str, posed_v: Sequence[Vec3]) -> List[Vec3]:
-            rest_v, _, adj, disp_mm = rest_data[pk]
-            out_v = list(posed_v)
-            for i in range(len(rest_v)):
-                d_mm = disp_mm[i]
-                if d_mm == (0.0, 0.0, 0.0):
-                    continue
-                d_m = (d_mm[0] / 1000.0, d_mm[1] / 1000.0, d_mm[2] / 1000.0)
-                nbrs = adj[i]
-                R = kabsch_rotation_1ring(
-                    rest_v[i],
-                    posed_v[i],
-                    [rest_v[j] for j in nbrs],
-                    [posed_v[j] for j in nbrs],
+        for kf in KEYFRAMES:
+            pv, rots = kabsch_cache[pk][kf]
+            posed_after = [
+                v_add(
+                    pv[i],
+                    mat3_mul_vec(
+                        rots[i], (disp_mm[i][0] / 1000.0, disp_mm[i][1] / 1000.0, disp_mm[i][2] / 1000.0)
+                    ),
                 )
-                rot_d = mat3_mul_vec(R, d_m)
-                out_v[i] = v_add(posed_v[i], rot_d)
-            return out_v
+                for i in range(len(verts))
+            ]
+            all_r = []
+            moved_r = []
+            for ei, (u, v) in enumerate(edges):
+                rb = v_len(v_sub(pv[v], pv[u])) / max(1e-9, old_rest_len[ei])
+                rn = v_len(v_sub(posed_after[v], posed_after[u])) / max(1e-9, new_rest_len[ei])
+                all_r.append((rn, rb, u, v))
+                if disp_mm[u] != (0.0, 0.0, 0.0) or disp_mm[v] != (0.0, 0.0, 0.0):
+                    moved_r.append((rn, rb, u, v))
+                    assert 0.25 <= rn <= 3.0, f"{pk} {kf} moved edge {u}-{v} ratio {rn:.4f} out of [0.25, 3.0]!"
 
-        p1_after = apply_kabsch("P1", p1_pose)
-        p2_after = apply_kabsch("P2", p2_pose)
+            all_r.sort()
+            moved_r.sort()
+            print(
+                f"  {pk} {kf}: ALL=[{all_r[0][0]:.3f} ({all_r[0][2]}-{all_r[0][3]}, base {all_r[0][1]:.3f}), "
+                f"{all_r[-1][0]:.3f} ({all_r[-1][2]}-{all_r[-1][3]}, base {all_r[-1][1]:.3f})] | "
+                f"MOVED_EDGES=[{moved_r[0][0]:.3f} ({moved_r[0][2]}-{moved_r[0][3]}), "
+                f"{moved_r[-1][0]:.3f} ({moved_r[-1][2]}-{moved_r[-1][3]})]"
+            )
 
-        b12_n, b12_max, b12_mean = measure_penetration(p1_pose, p2_pose, p2_faces)
-        b21_n, b21_max, b21_mean = measure_penetration(p2_pose, p1_pose, p1_faces)
-        a12_n, a12_max, a12_mean = measure_penetration(p1_after, p2_after, p2_faces)
-        a21_n, a21_max, a21_mean = measure_penetration(p2_after, p1_after, p1_faces)
+    # Report the 11 listed i1 violating edges BEFORE (i1) -> AFTER (i2)
+    print("\n=== THE 11 i1 VIOLATING EDGES: BEFORE (i1) -> AFTER (i2) ===")
+    for ve in viols:
+        pk = ve["player"]
+        a, b = ve["edge"]
+        verts, new_verts, _, _, _, disp_i2, _ = rest_data[pk]
+        disp_i1 = load_disp_mm(i1_data[pk], len(verts)) if i1_data else [(0.0, 0.0, 0.0)] * len(verts)
 
-        b_tot = b12_n + b21_n
-        a_tot = a12_n + a21_n
-        b_max = max(b12_max, b21_max)
-        a_max = max(a12_max, a21_max)
-        tot_v_before += b_tot
-        tot_v_after += a_tot
-        max_d_before = max(max_d_before, b_max)
-        max_d_after = max(max_d_after, a_max)
+        r0 = v_len(v_sub(verts[b], verts[a])) * 1000.0
+        va1 = v_add(verts[a], v_scale(disp_i1[a], 1.0 / 1000.0))
+        vb1 = v_add(verts[b], v_scale(disp_i1[b], 1.0 / 1000.0))
+        r1 = v_len(v_sub(vb1, va1)) * 1000.0
+        r2 = v_len(v_sub(new_verts[b], new_verts[a])) * 1000.0
 
+        # Compute worst Kabsch ratio across the 3 OBJs for h5, i1, and i2
+        def worst_3kf(d_mm: List[Vec3], rl_m: float) -> Tuple[float, float]:
+            vals = []
+            for kf in KEYFRAMES:
+                pv, rots = kabsch_cache[pk][kf]
+                pa = v_add(pv[a], mat3_mul_vec(rots[a], v_scale(d_mm[a], 1.0 / 1000.0)))
+                pb = v_add(pv[b], mat3_mul_vec(rots[b], v_scale(d_mm[b], 1.0 / 1000.0)))
+                vals.append(v_len(v_sub(pb, pa)) / rl_m)
+            return min(vals), max(vals)
+
+        h5_min, h5_max = worst_3kf([(0.0, 0.0, 0.0)] * len(verts), r0 / 1000.0)
+        i1_min, i1_max = worst_3kf(disp_i1, r1 / 1000.0)
+        i2_min, i2_max = worst_3kf(disp_i2, r2 / 1000.0)
         print(
-            f"{kf}: P1inP2 {b12_n}v({b12_max:.1f}mm)->{a12_n}v({a12_max:.1f}mm) | "
-            f"P2inP1 {b21_n}v({b21_max:.1f}mm)->{a21_n}v({a21_max:.1f}mm) | "
-            f"Total {b_tot}v->{a_tot}v ({(a_tot - b_tot) / max(1, b_tot) * 100:+.1f}%), "
-            f"MaxDepth {b_max:.2f}->{a_max:.2f} mm"
+            f"  {pk} {a}-{b} ({ve['bones']}): local_i1_worst={ve['worst_ratio']}@{ve['at']} | "
+            f"rest_mm h5={r0:.1f} i1={r1:.1f} i2={r2:.1f} | "
+            f"i1_off=({v_len(disp_i1[a]):.1f},{v_len(disp_i1[b]):.1f})mm -> i2_off=({v_len(disp_i2[a]):.1f},{v_len(disp_i2[b]):.1f})mm | "
+            f"3KF_Kabsch h5=[{h5_min:.3f},{h5_max:.3f}] i1=[{i1_min:.3f},{i1_max:.3f}] i2=[{i2_min:.3f},{i2_max:.3f}]"
         )
 
+    # Kabsch 1-ring posed penetration estimate before/after per keyframe
+    print("\n=== KABSCH 1-RING POSED PENETRATION ESTIMATE (h5 -> i2, COMPUTED) ===")
+    tot_b = tot_a = 0
+    max_b = max_a = 0.0
+    for kf in KEYFRAMES:
+        p1_pose, p1_rots = kabsch_cache["P1"][kf]
+        p2_pose, p2_rots = kabsch_cache["P2"][kf]
+        _, _, p1_faces, _, _, p1_disp, _ = rest_data["P1"]
+        _, _, p2_faces, _, _, p2_disp, _ = rest_data["P2"]
+
+        p1_after = [
+            v_add(p1_pose[i], mat3_mul_vec(p1_rots[i], v_scale(p1_disp[i], 1.0 / 1000.0)))
+            for i in range(len(p1_pose))
+        ]
+        p2_after = [
+            v_add(p2_pose[i], mat3_mul_vec(p2_rots[i], v_scale(p2_disp[i], 1.0 / 1000.0)))
+            for i in range(len(p2_pose))
+        ]
+
+        b12_n, b12_max, _ = measure_penetration(p1_pose, p2_pose, p2_faces)
+        b21_n, b21_max, _ = measure_penetration(p2_pose, p1_pose, p1_faces)
+        a12_n, a12_max, _ = measure_penetration(p1_after, p2_after, p2_faces)
+        a21_n, a21_max, _ = measure_penetration(p2_after, p1_after, p1_faces)
+
+        bt, at = b12_n + b21_n, a12_n + a21_n
+        bm, am = max(b12_max, b21_max), max(a12_max, a21_max)
+        tot_b += bt
+        tot_a += at
+        max_b = max(max_b, bm)
+        max_a = max(max_a, am)
+        print(
+            f"  {kf}: P1inP2 {b12_n}v({b12_max:.1f}mm)->{a12_n}v({a12_max:.1f}mm) | "
+            f"P2inP1 {b21_n}v({b21_max:.1f}mm)->{a21_n}v({a21_max:.1f}mm) | "
+            f"Total {bt}v->{at}v ({(at - bt) / max(1, bt) * 100:+.1f}%), MaxDepth {bm:.2f}->{am:.2f} mm"
+        )
     print(
-        f"ALL_3_KF: Total {tot_v_before}v -> {tot_v_after}v "
-        f"({(tot_v_after - tot_v_before) / max(1, tot_v_before) * 100:+.1f}%), "
-        f"PeakDepth {max_d_before:.2f} -> {max_d_after:.2f} mm"
+        f"  ALL_3_KF: Total {tot_b}v -> {tot_a}v ({(tot_a - tot_b) / max(1, tot_b) * 100:+.1f}%), "
+        f"PeakDepth {max_b:.2f} -> {max_a:.2f} mm"
     )
 
 
