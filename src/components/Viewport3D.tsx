@@ -7,13 +7,16 @@ import {
   ChevronDown,
   ChevronUp,
   Eye,
+  Flame,
   Grid3x3,
   Pause,
   Play,
   SkipBack,
   SkipForward,
+  SlidersHorizontal,
 } from 'lucide-react';
 import type {
+  AthleteOverlayPayload,
   CandidateId,
   ClipId,
   LabDataResponse,
@@ -27,9 +30,41 @@ import {
   getFrameContact,
   timeSecondsToFrame,
 } from '../lib/labMetrics';
+import {
+  buildOffsetPreviewPositions,
+  buildPenetrationColorArray,
+  classifyAthleteMaterialSlot,
+  createAthleteLookBundle,
+  mapGlbVerticesToObj,
+  type AthleteId,
+  type AthleteLookBundle,
+  type AthleteMaterialSlot,
+} from '../lib/athleteLook';
 
 export type CameraPreset = 'threeQuarter' | 'front' | 'side' | 'top' | 'closeup';
 export type DatasetMode = 'v6' | 'male1591';
+export type LookMode = 'athlete' | 'original';
+
+interface MeshAthleteMeta {
+  athlete: AthleteId;
+  slot: AthleteMaterialSlot;
+  originalMaterial: THREE.Material;
+  athleteMaterial: THREE.Material;
+  basePositions: Float32Array;
+  baseNormals: Float32Array | null;
+  objMap: Int32Array | null;
+  previewPositions: Float32Array | null;
+  heatmapColors: Float32Array | null;
+}
+
+interface VertexMappingReport {
+  glbVertsPerAthlete: number;
+  objVertsPerAthlete: number;
+  matchedVerts: number;
+  totalGlbVerts: number;
+  maxErrMm: number;
+  primitiveCountPerAthlete: number;
+}
 
 interface Viewport3DProps {
   labData: LabDataResponse;
@@ -165,16 +200,25 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function disposeObjectTree(root: THREE.Object3D): void {
+function disposeObjectTree(
+  root: THREE.Object3D,
+  sharedMaterials?: Set<THREE.Material>,
+): void {
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (mesh.geometry) {
       mesh.geometry.dispose();
     }
+    const meta = mesh.userData.athleteMeta as MeshAthleteMeta | undefined;
+    if (meta?.originalMaterial && !sharedMaterials?.has(meta.originalMaterial)) {
+      meta.originalMaterial.dispose();
+    }
     if (mesh.material) {
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const mat of mats) {
-        mat.dispose();
+        if (!sharedMaterials?.has(mat) && mat !== meta?.originalMaterial) {
+          mat.dispose();
+        }
       }
     }
   });
@@ -199,6 +243,11 @@ export function Viewport3D({
   const [playbackSpeed, setPlaybackSpeed] = useState<0.25 | 0.5 | 1>(0.5);
   const [wireframe, setWireframe] = useState(false);
   const [showSkeleton, setShowSkeleton] = useState(false);
+  const [lookMode, setLookMode] = useState<LookMode>('athlete');
+  const [previewOffsets, setPreviewOffsets] = useState(false);
+  const [showHeatmap, setShowHeatmap] = useState(false);
+  const [overlayData, setOverlayData] = useState<AthleteOverlayPayload | null>(null);
+  const [mappingReport, setMappingReport] = useState<VertexMappingReport | null>(null);
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [activePreset, setActivePreset] = useState<CameraPreset>('threeQuarter');
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -224,12 +273,34 @@ export function Viewport3D({
       : activeMaleEntry.label;
   const activeAssetBytes = datasetMode === 'v6' ? activeClip.bytes : activeMaleEntry.bytes;
 
+  // Fetch rest OBJ coords, pen_max_mm, and v6/exp_i/offsets.json once
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/athlete-overlay')
+      .then((res) => (res.ok ? (res.json() as Promise<AthleteOverlayPayload>) : null))
+      .then((payload) => {
+        if (!cancelled && payload) {
+          setOverlayData(payload);
+        }
+      })
+      .catch(() => {
+        // Non-fatal; preview & heatmap toggles stay disabled when unavailable
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Refs synced for the stable Three.js engine without tearing down the WebGL context
   const stateRef = useRef({
     isPlaying,
     playbackSpeed,
     wireframe,
     showSkeleton,
+    lookMode,
+    previewOffsets,
+    showHeatmap,
+    overlayData,
     frame,
     totalFrames: activeClip.totalFrames,
     datasetMode,
@@ -240,6 +311,10 @@ export function Viewport3D({
     playbackSpeed,
     wireframe,
     showSkeleton,
+    lookMode,
+    previewOffsets,
+    showHeatmap,
+    overlayData,
     frame,
     totalFrames: activeClip.totalFrames,
     datasetMode,
@@ -255,6 +330,8 @@ export function Viewport3D({
     modelGroup: THREE.Group;
     skeletonGroup: THREE.Group;
     shadowDisc: THREE.Mesh;
+    lookBundle: AthleteLookBundle;
+    sharedMaterials: Set<THREE.Material>;
     mixer: THREE.AnimationMixer | null;
     clipDuration: number;
     modelCenter: THREE.Vector3;
@@ -266,6 +343,8 @@ export function Viewport3D({
     applyPreset: (preset: CameraPreset, instant?: boolean, onRendered?: () => void) => void;
     applyWireframe: (enabled: boolean) => void;
     applySkeletonVisible: (visible: boolean) => void;
+    bindOverlayToCurrentModel: (payload: AthleteOverlayPayload) => void;
+    syncVisualModes: () => void;
   } | null>(null);
 
   // Mount WebGLRenderer & Scene ONCE
@@ -279,7 +358,7 @@ export function Viewport3D({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0e1116);
-    scene.fog = new THREE.FogExp2(0x0e1116, 0.085);
+    // No scene.fog: never hide grappling contact with fog or atmospheric haze
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.05, 80);
     camera.position.set(2.3, 1.55, 2.5);
@@ -304,11 +383,11 @@ export function Viewport3D({
     scene.environment = envTarget.texture;
     pmremGenerator.dispose();
 
-    // Calibrated three-point studio lighting (sculptural contrast, no blown-out skin highlights)
-    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1a202c, 0.52);
+    // Calibrated three-point + soft hemisphere studio lighting tuned for 390x844 & desktop
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1a202c, 0.46);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.35);
+    const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.24);
     keyLight.position.set(3.2, 5.2, 3.6);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
@@ -324,9 +403,24 @@ export function Viewport3D({
     }
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.65);
-    rimLight.position.set(-3.4, 2.6, -3.2);
+    const fillLight = new THREE.DirectionalLight(0xc7d2fe, 0.30);
+    fillLight.position.set(-2.9, 2.2, 2.8);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.64);
+    rimLight.position.set(-3.4, 2.8, -3.2);
     scene.add(rimLight);
+
+    const lookBundle = createAthleteLookBundle();
+    const sharedMaterials = new Set<THREE.Material>([
+      lookBundle.materials.P1.skin,
+      lookBundle.materials.P1.rashguard,
+      lookBundle.materials.P1.shorts,
+      lookBundle.materials.P2.skin,
+      lookBundle.materials.P2.rashguard,
+      lookBundle.materials.P2.shorts,
+      lookBundle.heatmapMaterial,
+    ]);
 
     // Seamless Circular Grappling Studio Mat (edge-faded into backdrop)
     const matTexture = createMatTexture(renderer.capabilities.getMaxAnisotropy());
@@ -506,11 +600,13 @@ export function Viewport3D({
       const engine = engineRef.current;
       if (!engine) return;
       const c = engine.modelCenter;
-      const d = Math.max(1.75, engine.modelRadius * 2.85);
+      const isPortrait = camera.aspect < 0.95;
+      const aspectScale = isPortrait ? Math.min(2.1, 1.04 / Math.max(camera.aspect, 0.45)) : 1.0;
+      const d = Math.max(1.75, engine.modelRadius * 2.85) * aspectScale;
 
       // Slightly lower look target so the hero subject frames cleanly above the bottom control dock
       const targetLook = c.clone();
-      targetLook.y = Math.max(0.15, c.y - engine.modelRadius * 0.14);
+      targetLook.y = Math.max(0.08, c.y - engine.modelRadius * (isPortrait ? 0.34 : 0.14));
       const targetPos = targetLook.clone();
 
       if (preset === 'threeQuarter') {
@@ -551,11 +647,111 @@ export function Viewport3D({
           }
         }
       });
+      for (const mat of sharedMaterials) {
+        if ('wireframe' in mat) {
+          (mat as THREE.MeshStandardMaterial).wireframe = enabled;
+        }
+      }
       requestRender();
     }
 
     function applySkeletonVisible(visible: boolean) {
       skeletonGroup.visible = visible;
+      requestRender();
+    }
+
+    function bindOverlayToCurrentModel(payload: AthleteOverlayPayload) {
+      let totalMatched = 0;
+      let totalGlb = 0;
+      let maxErrMm = 0;
+      let p1Verts = 0;
+      let p1Prims = 0;
+
+      modelGroup.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        const meta = mesh.userData.athleteMeta as MeshAthleteMeta | undefined;
+        if (!mesh.isMesh || !meta) return;
+
+        const entry = payload[meta.athlete];
+        const mapRes = mapGlbVerticesToObj(meta.basePositions, entry.restGltfCoords);
+        meta.objMap = mapRes.map;
+        meta.previewPositions = buildOffsetPreviewPositions(
+          meta.basePositions,
+          mapRes.map,
+          entry.offsetsMm,
+        );
+        meta.heatmapColors = buildPenetrationColorArray(mapRes.map, entry.penMaxMm);
+
+        // Attach vertex color attribute once (only read when heatmapMaterial is active)
+        mesh.geometry.setAttribute('color', new THREE.BufferAttribute(meta.heatmapColors, 3));
+
+        totalMatched += mapRes.matched;
+        totalGlb += mapRes.total;
+        if (mapRes.maxErrMm > maxErrMm) maxErrMm = mapRes.maxErrMm;
+        if (meta.athlete === 'P1') {
+          p1Verts += mapRes.total;
+          p1Prims += 1;
+        }
+      });
+
+      if (totalGlb > 0) {
+        setMappingReport({
+          glbVertsPerAthlete: p1Verts || Math.round(totalGlb / 2),
+          objVertsPerAthlete: payload.P1.restGltfCoords.length,
+          matchedVerts: totalMatched,
+          totalGlbVerts: totalGlb,
+          maxErrMm,
+          primitiveCountPerAthlete: p1Prims || 3,
+        });
+      } else {
+        setMappingReport(null);
+      }
+    }
+
+    function syncVisualModes() {
+      const { lookMode: curLook, previewOffsets: curPreview, showHeatmap: curHeatmap, wireframe: curWire, datasetMode: curMode } =
+        stateRef.current;
+
+      modelGroup.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        const meta = mesh.userData.athleteMeta as MeshAthleteMeta | undefined;
+        if (!mesh.isMesh || !meta) return;
+
+        // 1. Material mode: Heatmap > Athlete look > Original GLB material
+        if (curMode === 'v6' && curHeatmap && meta.heatmapColors) {
+          mesh.material = lookBundle.heatmapMaterial;
+        } else if (curMode === 'v6' && curLook === 'athlete') {
+          mesh.material = meta.athleteMaterial;
+        } else {
+          mesh.material = meta.originalMaterial;
+        }
+        if ('wireframe' in mesh.material) {
+          (mesh.material as THREE.MeshStandardMaterial).wireframe = curWire;
+        }
+
+        // 2. Rest-pose offset preview (updates position buffer in place, preserving skinning & morphs)
+        const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute | undefined;
+        if (posAttr && posAttr.array instanceof Float32Array) {
+          const desired =
+            curMode === 'v6' && curPreview && meta.previewPositions
+              ? meta.previewPositions
+              : meta.basePositions;
+          if (posAttr.array.length === desired.length) {
+            posAttr.array.set(desired);
+            posAttr.needsUpdate = true;
+            if (curMode === 'v6' && curPreview && meta.previewPositions) {
+              mesh.geometry.computeVertexNormals();
+            } else if (meta.baseNormals) {
+              const normAttr = mesh.geometry.attributes.normal as THREE.BufferAttribute | undefined;
+              if (normAttr && normAttr.array instanceof Float32Array) {
+                normAttr.array.set(meta.baseNormals);
+                normAttr.needsUpdate = true;
+              }
+            }
+          }
+        }
+      });
+
       requestRender();
     }
 
@@ -578,6 +774,7 @@ export function Viewport3D({
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
 
+    let lastPortrait = width / height < 0.95;
     const resizeObserver = new ResizeObserver(() => {
       if (!mountRef.current || disposed) return;
       const w = Math.max(mountRef.current.clientWidth, 320);
@@ -585,7 +782,13 @@ export function Viewport3D({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      requestRender();
+      const nowPortrait = camera.aspect < 0.95;
+      if (nowPortrait !== lastPortrait && engineRef.current) {
+        lastPortrait = nowPortrait;
+        engineRef.current.applyPreset('threeQuarter', true);
+      } else {
+        requestRender();
+      }
     });
     resizeObserver.observe(container);
 
@@ -598,6 +801,8 @@ export function Viewport3D({
       modelGroup,
       skeletonGroup,
       shadowDisc,
+      lookBundle,
+      sharedMaterials,
       mixer: null,
       clipDuration: 0,
       modelCenter: new THREE.Vector3(0, 0.5, 0),
@@ -609,6 +814,8 @@ export function Viewport3D({
       applyPreset,
       applyWireframe,
       applySkeletonVisible,
+      bindOverlayToCurrentModel,
+      syncVisualModes,
     };
 
     requestRender();
@@ -621,7 +828,8 @@ export function Viewport3D({
       controls.dispose();
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
-      disposeObjectTree(modelGroup);
+      disposeObjectTree(modelGroup, sharedMaterials);
+      lookBundle.dispose();
       matGeo.dispose();
       matMaterial.dispose();
       matTexture.dispose();
@@ -650,19 +858,21 @@ export function Viewport3D({
       (gltf) => {
         if (cancelled || !engineRef.current) return;
 
-        // Clear previous model & skeletons
+        // Clear previous model & skeletons (preserving shared athleteLook materials)
         if (engine.mixer) {
           engine.mixer.stopAllAction();
           engine.mixer = null;
         }
-        disposeObjectTree(engine.modelGroup);
+        disposeObjectTree(engine.modelGroup, engine.sharedMaterials);
         engine.modelGroup.clear();
         engine.skeletonGroup.clear();
+        setMappingReport(null);
 
         const root = gltf.scene;
         let triangles = 0;
         let meshes = 0;
         const boneSet = new Set<string>();
+        const slotCounters: Record<AthleteId, number> = { P1: 0, P2: 0 };
 
         root.traverse((obj) => {
           const mesh = obj as THREE.Mesh;
@@ -691,6 +901,43 @@ export function Viewport3D({
               }
             }
 
+            // Classify V6 athlete primitives by material slot (0 skin, 1 rashguard, 2 shorts)
+            if (stateRef.current.datasetMode === 'v6' && mesh.material && !Array.isArray(mesh.material)) {
+              const matName = mesh.material.name ?? '';
+              const parentName = mesh.parent?.name ?? '';
+              const provisionalAthlete: AthleteId = /P2/i.test(`${matName} ${mesh.name} ${parentName}`)
+                ? 'P2'
+                : 'P1';
+              const classified = classifyAthleteMaterialSlot(
+                matName,
+                mesh.name,
+                slotCounters[provisionalAthlete],
+                parentName,
+              );
+              if (classified) {
+                slotCounters[classified.athlete] += 1;
+                const posAttr = geo.attributes.position as THREE.BufferAttribute | undefined;
+                const normAttr = geo.attributes.normal as THREE.BufferAttribute | undefined;
+                if (posAttr && posAttr.array instanceof Float32Array) {
+                  const meta: MeshAthleteMeta = {
+                    athlete: classified.athlete,
+                    slot: classified.slot,
+                    originalMaterial: mesh.material,
+                    athleteMaterial: engine.lookBundle.materials[classified.athlete][classified.slot],
+                    basePositions: new Float32Array(posAttr.array),
+                    baseNormals:
+                      normAttr && normAttr.array instanceof Float32Array
+                        ? new Float32Array(normAttr.array)
+                        : null,
+                    objMap: null,
+                    previewPositions: null,
+                    heatmapColors: null,
+                  };
+                  mesh.userData.athleteMeta = meta;
+                }
+              }
+            }
+
             if ((mesh as THREE.SkinnedMesh).isSkinnedMesh) {
               const sk = (mesh as THREE.SkinnedMesh).skeleton;
               if (sk) {
@@ -712,6 +959,12 @@ export function Viewport3D({
         engine.skeletonGroup.visible = stateRef.current.showSkeleton;
 
         engine.modelGroup.add(root);
+
+        // Bind overlay data (OBJ map, offsets.json, pen_max_mm) & apply current visual mode
+        if (stateRef.current.datasetMode === 'v6' && stateRef.current.overlayData) {
+          engine.bindOverlayToCurrentModel(stateRef.current.overlayData);
+        }
+        engine.syncVisualModes();
 
         // Bind all animation clips (armatures + morph targets) so both athletes animate together
         let maxDuration = 0;
@@ -801,7 +1054,19 @@ export function Viewport3D({
     engine.requestRender();
   }, [isPlaying, playbackSpeed]);
 
-  // Sync wireframe & skeleton toggles
+  // Bind overlay data if it finishes loading after the GLB
+  useEffect(() => {
+    const engine = engineRef.current;
+    if (!engine || !overlayData || datasetMode !== 'v6') return;
+    engine.bindOverlayToCurrentModel(overlayData);
+    engine.syncVisualModes();
+  }, [overlayData, datasetMode]);
+
+  // Sync Original/Athlete look, Preview offsets, Penetration heatmap & wireframe toggles
+  useEffect(() => {
+    engineRef.current?.syncVisualModes();
+  }, [lookMode, previewOffsets, showHeatmap, wireframe, datasetMode]);
+
   useEffect(() => {
     engineRef.current?.applyWireframe(wireframe);
   }, [wireframe]);
@@ -863,6 +1128,9 @@ export function Viewport3D({
         )
       : null;
 
+  const focusRing =
+    'focus-visible:outline-2 focus-visible:outline-[#3b82f6] focus-visible:outline-offset-2';
+
   return (
     <div
       className="relative flex-1 w-full overflow-hidden bg-[#0e1116]"
@@ -870,6 +1138,9 @@ export function Viewport3D({
       data-loaded-model={loadState === 'ready' ? activeAssetUrl : 'loading'}
       data-frame={frame}
       data-playing={isPlaying ? 'true' : 'false'}
+      data-look-mode={lookMode}
+      data-preview-offsets={previewOffsets ? 'true' : 'false'}
+      data-heatmap={showHeatmap ? 'true' : 'false'}
     >
       {/* Dedicated empty mount node for Three.js WebGL canvas */}
       <div
@@ -879,12 +1150,12 @@ export function Viewport3D({
         aria-label="Interactive 3D grappling viewport"
       />
 
-      {/* Minimal Top-Left Unboxed Spec Readout (no pills, no side clutter) */}
-      <div className="pointer-events-none absolute top-4 left-5 z-10 max-w-[min(640px,90vw)] space-y-1">
-        <div className="text-sm font-semibold tracking-tight text-[#f3f5f8]">
+      {/* Minimal Top-Left Unboxed Spec Readout */}
+      <div className="pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-5 z-10 max-w-[min(660px,92vw)] space-y-1">
+        <div className="text-xs sm:text-sm font-semibold tracking-tight text-[#f3f5f8]">
           {activeAssetLabel}
         </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#9ba5b4] font-mono tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-[#9ba5b4] font-mono tabular-nums">
           <span>{modelStats.triangles.toLocaleString()} tris</span>
           <span aria-hidden="true">·</span>
           <span>{modelStats.bones} bones</span>
@@ -895,13 +1166,13 @@ export function Viewport3D({
               <span aria-hidden="true">·</span>
               <span>
                 Frame {frame} / {activeClip.totalFrames}
-                {activeClip.keyframes.includes(frame) ? ' (Keyframe)' : ''}
+                {activeClip.keyframes.includes(frame) ? ' (KF)' : ''}
               </span>
             </>
           )}
         </div>
         {frameContact && (
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-mono tabular-nums text-[#cbd5e1]">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-mono tabular-nums text-[#cbd5e1]">
             <span className="text-[#60a5fa]">
               P1→P2 {frameContact.P1_in_P2.verts}v ({frameContact.P1_in_P2.max_mm.toFixed(1)} mm)
             </span>
@@ -914,7 +1185,44 @@ export function Viewport3D({
             <span aria-hidden="true" className="text-[#64748b]">
               ·
             </span>
-            <span>{frameContact.tri_pairs} cross tri pairs</span>
+            <span>{frameContact.tri_pairs} cross pairs</span>
+          </div>
+        )}
+
+        {/* Active Inspection Mode Callouts (Unvalidated Preview / Heatmap Scale) */}
+        {datasetMode === 'v6' && previewOffsets && (
+          <div
+            data-testid="unvalidated-preview-banner"
+            className="text-[11px] sm:text-xs font-mono text-[#fbbf24]"
+          >
+            Unvalidated preview · v6/exp_i/offsets.json
+            {mappingReport && (
+              <>
+                {' '}
+                · GLB {mappingReport.glbVertsPerAthlete}v/athlete ({mappingReport.primitiveCountPerAthlete}{' '}
+                prims) → {mappingReport.objVertsPerAthlete}v OBJ (max Δ{' '}
+                {mappingReport.maxErrMm.toFixed(2)} mm)
+              </>
+            )}
+          </div>
+        )}
+
+        {datasetMode === 'v6' && showHeatmap && (
+          <div
+            data-testid="heatmap-legend"
+            className="flex items-center gap-2 text-[11px] sm:text-xs font-mono text-[#e2e8f0]"
+          >
+            <span>pen_max_mm:</span>
+            <span className="text-[#cbd5e1]">0</span>
+            <span
+              aria-hidden="true"
+              className="inline-block h-2 w-24 rounded-sm"
+              style={{
+                background:
+                  'linear-gradient(90deg, #808c9e 0%, #f5e073 15%, #f97316 55%, #ef232a 100%)',
+              }}
+            />
+            <span className="text-[#f87171]">≥22 mm</span>
           </div>
         )}
       </div>
@@ -942,7 +1250,7 @@ export function Viewport3D({
             <button
               type="button"
               onClick={() => onCandidateChange('exp_h5')}
-              className="rounded-lg bg-[#3b82f6] px-4 py-2 text-xs font-medium text-white hover:bg-[#2563eb] transition-colors"
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-[#3b82f6] px-4 text-xs font-medium text-white hover:bg-[#2563eb] transition-colors ${focusRing}`}
             >
               Load V6 exp_h5
             </button>
@@ -950,10 +1258,10 @@ export function Viewport3D({
         </div>
       )}
 
-      {/* Collapsible Bottom Control Dock (Zero Viewport Center Occlusion, no backdrop-filter) */}
+      {/* Collapsible Bottom Control Dock (Mobile-first >=44x44px touch targets) */}
       <div
-        className={`fixed bottom-4 left-1/2 z-20 w-[min(960px,95vw)] -translate-x-1/2 transition-transform duration-200 ease-out ${
-          dockCollapsed ? 'translate-y-[calc(100%-24px)]' : 'translate-y-0'
+        className={`fixed bottom-2 sm:bottom-4 left-1/2 z-20 w-[min(1000px,96vw)] -translate-x-1/2 transition-transform duration-200 ease-out ${
+          dockCollapsed ? 'translate-y-[calc(100%-44px)]' : 'translate-y-0'
         }`}
       >
         <div className="flex justify-center">
@@ -961,25 +1269,25 @@ export function Viewport3D({
             type="button"
             onClick={() => setDockCollapsed((prev) => !prev)}
             aria-expanded={!dockCollapsed}
-            className="inline-flex items-center gap-1.5 rounded-t-lg border border-b-0 border-white/12 bg-[#141922] px-3.5 py-1 text-xs font-medium text-[#cbd5e1] hover:text-white transition-colors whitespace-nowrap shrink-0"
+            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-t-lg border border-b-0 border-white/12 bg-[#141922] px-4 text-xs font-medium text-[#cbd5e1] hover:text-white transition-colors whitespace-nowrap shrink-0 ${focusRing}`}
           >
             {dockCollapsed ? (
               <>
-                <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                <ChevronUp className="h-4 w-4" aria-hidden="true" />
                 <span>Show Controls</span>
               </>
             ) : (
               <>
-                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
                 <span>Hide Controls</span>
               </>
             )}
           </button>
         </div>
 
-        <div className="rounded-xl border border-white/12 bg-[#141922] px-4 py-3 shadow-2xl space-y-2.5">
-          {/* Row 1: Dataset, Candidate/Clip Selection, Camera Presets & Display Toggles */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="max-h-[42vh] sm:max-h-none overflow-y-auto rounded-xl border border-white/12 bg-[#141922] px-3 py-2.5 sm:px-4 sm:py-3 shadow-2xl space-y-2.5">
+          {/* Row 1: Dataset, Candidate/Clip Selection, Camera Presets */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               {/* Dataset segmented toggle */}
               <div
@@ -990,7 +1298,8 @@ export function Viewport3D({
                 <button
                   type="button"
                   onClick={() => onDatasetModeChange('v6')}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  aria-pressed={datasetMode === 'v6'}
+                  className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${focusRing} ${
                     datasetMode === 'v6'
                       ? 'bg-[#2563eb] text-white'
                       : 'text-[#9ba5b4] hover:text-white'
@@ -1001,7 +1310,8 @@ export function Viewport3D({
                 <button
                   type="button"
                   onClick={() => onDatasetModeChange('male1591')}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  aria-pressed={datasetMode === 'male1591'}
+                  className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${focusRing} ${
                     datasetMode === 'male1591'
                       ? 'bg-[#2563eb] text-white'
                       : 'text-[#9ba5b4] hover:text-white'
@@ -1020,7 +1330,7 @@ export function Viewport3D({
                     id="candidate-select"
                     value={candidateId}
                     onChange={(e) => onCandidateChange(e.target.value as CandidateId)}
-                    className="rounded-lg border border-white/12 bg-[#0d1117] px-2.5 py-1.5 text-xs font-medium text-[#f3f5f8] focus:border-[#3b82f6] focus:outline-none"
+                    className={`min-h-[44px] rounded-lg border border-white/12 bg-[#0d1117] px-3 text-xs font-medium text-[#f3f5f8] focus:border-[#3b82f6] ${focusRing}`}
                   >
                     <option value="exp_h5">exp_h5 (Best Verified)</option>
                     <option value="exp_g2">exp_g2 (Seam &amp; Kit)</option>
@@ -1039,7 +1349,7 @@ export function Viewport3D({
                       onClipChange(nextClip);
                       onFrameChange(1);
                     }}
-                    className="rounded-lg border border-white/12 bg-[#0d1117] px-2.5 py-1.5 text-xs font-medium text-[#f3f5f8] focus:border-[#3b82f6] focus:outline-none"
+                    className={`min-h-[44px] rounded-lg border border-white/12 bg-[#0d1117] px-3 text-xs font-medium text-[#f3f5f8] focus:border-[#3b82f6] ${focusRing}`}
                   >
                     <option value="4607">4607 · Back to pre-web (19f)</option>
                     <option value="4626">4626 · To spider web (37f)</option>
@@ -1055,7 +1365,7 @@ export function Viewport3D({
                     id="male1591-select"
                     value={maleVariantId}
                     onChange={(e) => onMaleVariantChange(e.target.value as Male1591VariantId)}
-                    className="rounded-lg border border-white/12 bg-[#0d1117] px-2.5 py-1.5 text-xs font-medium text-[#f3f5f8] focus:border-[#3b82f6] focus:outline-none"
+                    className={`min-h-[44px] rounded-lg border border-white/12 bg-[#0d1117] px-3 text-xs font-medium text-[#f3f5f8] focus:border-[#3b82f6] ${focusRing}`}
                   >
                     {labData.male1591.map((entry) => (
                       <option key={entry.id} value={entry.id}>
@@ -1067,42 +1377,121 @@ export function Viewport3D({
               )}
             </div>
 
-            {/* Right group: Camera Presets + Wireframe/Skeleton */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <div
-                className="inline-flex items-center rounded-lg bg-[#0d1117] p-0.5 border border-white/8"
-                role="group"
-                aria-label="Camera angle presets"
-              >
-                {(
-                  [
-                    ['threeQuarter', '3/4'],
-                    ['front', 'Front'],
-                    ['side', 'Side'],
-                    ['top', 'Top'],
-                    ['closeup', 'Close'],
-                  ] as Array<[CameraPreset, string]>
-                ).map(([preset, label]) => (
+            {/* Camera Presets */}
+            <div
+              className="inline-flex items-center rounded-lg bg-[#0d1117] p-0.5 border border-white/8 overflow-x-auto max-w-full"
+              role="group"
+              aria-label="Camera angle presets"
+            >
+              {(
+                [
+                  ['threeQuarter', '3/4'],
+                  ['front', 'Front'],
+                  ['side', 'Side'],
+                  ['top', 'Top'],
+                  ['closeup', 'Close'],
+                ] as Array<[CameraPreset, string]>
+              ).map(([preset, label]) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => handlePresetClick(preset)}
+                  aria-pressed={activePreset === preset}
+                  className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-2.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${focusRing} ${
+                    activePreset === preset
+                      ? 'bg-[#263040] text-white'
+                      : 'text-[#9ba5b4] hover:text-white'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Row 2: Look, Offset Preview, Penetration Heatmap & Mesh Overlays */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/8">
+            <div className="flex flex-wrap items-center gap-2">
+              {datasetMode === 'v6' && (
+                <>
+                  {/* Original / Athlete look toggle */}
+                  <div
+                    className="inline-flex items-center rounded-lg bg-[#0d1117] p-0.5 border border-white/8"
+                    role="group"
+                    aria-label="Athlete material look"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setLookMode('original')}
+                      aria-pressed={lookMode === 'original'}
+                      className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${focusRing} ${
+                        lookMode === 'original'
+                          ? 'bg-[#263040] text-white'
+                          : 'text-[#9ba5b4] hover:text-white'
+                      }`}
+                    >
+                      Original
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLookMode('athlete')}
+                      aria-pressed={lookMode === 'athlete'}
+                      className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${focusRing} ${
+                        lookMode === 'athlete'
+                          ? 'bg-[#2563eb] text-white'
+                          : 'text-[#9ba5b4] hover:text-white'
+                      }`}
+                    >
+                      Athlete look
+                    </button>
+                  </div>
+
+                  {/* Preview offsets.json (unvalidated preview) */}
                   <button
-                    key={preset}
                     type="button"
-                    onClick={() => handlePresetClick(preset)}
-                    className={`rounded-md px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      activePreset === preset
-                        ? 'bg-[#263040] text-white'
-                        : 'text-[#9ba5b4] hover:text-white'
+                    onClick={() => setPreviewOffsets((prev) => !prev)}
+                    aria-pressed={previewOffsets}
+                    disabled={!overlayData?.offsetsAvailable}
+                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 ${focusRing} ${
+                      previewOffsets
+                        ? 'border-[#f59e0b] bg-[#f59e0b]/15 text-[#fcd34d]'
+                        : 'border-white/10 bg-[#0d1117] text-[#9ba5b4] hover:text-white'
                     }`}
                   >
-                    {label}
+                    <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Preview offsets</span>
+                    {previewOffsets && (
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#fbbf24]">
+                        (unvalidated preview)
+                      </span>
+                    )}
                   </button>
-                ))}
-              </div>
 
+                  {/* Penetration heatmap toggle */}
+                  <button
+                    type="button"
+                    onClick={() => setShowHeatmap((prev) => !prev)}
+                    aria-pressed={showHeatmap}
+                    disabled={!overlayData}
+                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 ${focusRing} ${
+                      showHeatmap
+                        ? 'border-[#ef4444] bg-[#ef4444]/15 text-[#fca5a5]'
+                        : 'border-white/10 bg-[#0d1117] text-[#9ba5b4] hover:text-white'
+                    }`}
+                  >
+                    <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Penetration heatmap</span>
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setWireframe((prev) => !prev)}
                 aria-pressed={wireframe}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${focusRing} ${
                   wireframe
                     ? 'border-[#3b82f6] bg-[#3b82f6]/15 text-[#93c5fd]'
                     : 'border-white/10 bg-[#0d1117] text-[#9ba5b4] hover:text-white'
@@ -1116,7 +1505,7 @@ export function Viewport3D({
                 type="button"
                 onClick={() => setShowSkeleton((prev) => !prev)}
                 aria-pressed={showSkeleton}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${focusRing} ${
                   showSkeleton
                     ? 'border-[#3b82f6] bg-[#3b82f6]/15 text-[#93c5fd]'
                     : 'border-white/10 bg-[#0d1117] text-[#9ba5b4] hover:text-white'
@@ -1128,33 +1517,33 @@ export function Viewport3D({
             </div>
           </div>
 
-          {/* Row 2: Timeline Scrubber (V6 Animated Clips) */}
+          {/* Row 3: Timeline Scrubber (V6 Animated Clips) */}
           {datasetMode === 'v6' && (
-            <div className="flex items-center gap-3 pt-1 border-t border-white/8">
-              <div className="flex items-center gap-1 shrink-0">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 pt-2 border-t border-white/8">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleStepKeyframe(-1)}
                   aria-label="Previous keyframe"
                   title="Previous keyframe"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#0d1117] text-[#cbd5e1] hover:text-white hover:border-white/25 transition-colors"
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-[#0d1117] text-[#cbd5e1] hover:text-white hover:border-white/25 transition-colors ${focusRing}`}
                 >
-                  <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
+                  <SkipBack className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsPlaying((prev) => !prev)}
                   aria-label={isPlaying ? 'Pause animation' : 'Play animation'}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#2563eb] px-3 text-xs font-medium text-white hover:bg-[#1d4ed8] transition-colors whitespace-nowrap shrink-0"
+                  className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#2563eb] px-3.5 text-xs font-medium text-white hover:bg-[#1d4ed8] transition-colors whitespace-nowrap shrink-0 ${focusRing}`}
                 >
                   {isPlaying ? (
                     <>
-                      <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Pause className="h-4 w-4" aria-hidden="true" />
                       <span>Pause</span>
                     </>
                   ) : (
                     <>
-                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Play className="h-4 w-4" aria-hidden="true" />
                       <span>Play</span>
                     </>
                   )}
@@ -1164,13 +1553,13 @@ export function Viewport3D({
                   onClick={() => handleStepKeyframe(1)}
                   aria-label="Next keyframe"
                   title="Next keyframe"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#0d1117] text-[#cbd5e1] hover:text-white hover:border-white/25 transition-colors"
+                  className={`inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-[#0d1117] text-[#cbd5e1] hover:text-white hover:border-white/25 transition-colors ${focusRing}`}
                 >
-                  <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
+                  <SkipForward className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="flex-1 flex flex-col gap-1 min-w-0">
+              <div className="flex-1 flex flex-col min-w-[180px]">
                 <label className="sr-only" htmlFor="frame-scrubber">
                   Animation frame scrubber
                 </label>
@@ -1185,11 +1574,11 @@ export function Viewport3D({
                     setIsPlaying(false);
                     onFrameChange(Number(e.target.value));
                   }}
-                  className="lab-slider w-full"
+                  className="lab-slider w-full min-h-[44px]"
                 />
-                <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#8a94a6]">
-                  <span>F1</span>
-                  <div className="flex items-center gap-2 overflow-hidden">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-[#8a94a6]">
+                  <span className="shrink-0">F1</span>
+                  <div className="flex items-center gap-1 overflow-x-auto">
                     {activeClip.keyframes.map((kf) => (
                       <button
                         key={kf}
@@ -1198,9 +1587,9 @@ export function Viewport3D({
                           setIsPlaying(false);
                           onFrameChange(kf);
                         }}
-                        className={`transition-colors whitespace-nowrap ${
+                        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-1.5 transition-colors whitespace-nowrap shrink-0 ${focusRing} ${
                           frame === kf
-                            ? 'text-[#60a5fa] font-semibold'
+                            ? 'text-[#60a5fa] font-semibold bg-[#3b82f6]/10'
                             : 'text-[#8a94a6] hover:text-white'
                         }`}
                       >
@@ -1208,7 +1597,7 @@ export function Viewport3D({
                       </button>
                     ))}
                   </div>
-                  <span>F{activeClip.totalFrames}</span>
+                  <span className="shrink-0">F{activeClip.totalFrames}</span>
                 </div>
               </div>
 
@@ -1222,7 +1611,8 @@ export function Viewport3D({
                     key={speed}
                     type="button"
                     onClick={() => setPlaybackSpeed(speed)}
-                    className={`rounded-md px-2 py-1 text-xs font-mono tabular-nums transition-colors whitespace-nowrap ${
+                    aria-pressed={playbackSpeed === speed}
+                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-2 text-xs font-mono tabular-nums transition-colors whitespace-nowrap ${focusRing} ${
                       playbackSpeed === speed
                         ? 'bg-[#263040] text-white'
                         : 'text-[#9ba5b4] hover:text-white'

@@ -214,3 +214,16 @@ export interface LabDataResponse {
   };
   renderSheets: RenderSheetEntry[];
 }
+
+export interface AthleteOverlayEntry {
+  restGltfCoords: Array<[number, number, number]>;
+  penMaxMm: number[];
+  offsetsMm: Record<string, [number, number, number]>;
+}
+
+export interface AthleteOverlayPayload {
+  P1: AthleteOverlayEntry;
+  P2: AthleteOverlayEntry;
+  offsetsAvailable: boolean;
+  offsetsSource: string;
+}

@@ -64,12 +64,12 @@ export function App() {
   return (
     <div className="flex h-full min-h-screen flex-col bg-[#0e1116] text-[#f3f5f8]">
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-6 border-b border-white/10 bg-[#12161e] px-5 sm:px-6">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3 sm:gap-6 border-b border-white/10 bg-[#12161e] px-3 sm:px-6">
         {/* Zone 1: Single-line wordmark */}
         <button
           type="button"
           onClick={() => setView('viewport')}
-          className="text-base font-semibold tracking-tight text-[#f3f5f8] hover:text-white transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center rounded-md px-1 text-sm sm:text-base font-semibold tracking-tight text-[#f3f5f8] hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#3b82f6] focus-visible:outline-offset-2"
         >
           Grappling Lab 3D
         </button>
@@ -77,7 +77,7 @@ export function App() {
         {/* Zone 2: 4 concise single-line navigation links */}
         <nav
           aria-label="Primary workspace views"
-          className="flex items-center gap-4 sm:gap-6 overflow-x-auto text-sm font-medium"
+          className="flex items-center gap-1 sm:gap-4 overflow-x-auto text-xs sm:text-sm font-medium"
         >
           {(
             [
@@ -92,9 +92,9 @@ export function App() {
               type="button"
               onClick={() => setView(id)}
               aria-current={view === id ? 'page' : undefined}
-              className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
+              className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#3b82f6] focus-visible:outline-offset-2 ${
                 view === id
-                  ? 'text-[#f3f5f8] after:absolute after:inset-x-0 after:-bottom-[15px] after:h-[2px] after:bg-[#3b82f6]'
+                  ? 'text-[#f3f5f8] after:absolute after:inset-x-1 after:-bottom-[6px] after:h-[2px] after:bg-[#3b82f6]'
                   : 'text-[#9ba5b4] hover:text-[#f3f5f8]'
               }`}
             >
@@ -109,7 +109,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setResetSignal((n) => n + 1)}
-              className="rounded-lg bg-[#2563eb] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#1d4ed8] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-[#2563eb] px-3.5 text-xs font-medium text-white hover:bg-[#1d4ed8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#3b82f6] focus-visible:outline-offset-2"
             >
               Reset Camera
             </button>
@@ -117,7 +117,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setView('viewport')}
-              className="rounded-lg bg-[#2563eb] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#1d4ed8] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-[#2563eb] px-3.5 text-xs font-medium text-white hover:bg-[#1d4ed8] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#3b82f6] focus-visible:outline-offset-2"
             >
               Open 3D Viewport
             </button>
@@ -140,7 +140,7 @@ export function App() {
             <button
               type="button"
               onClick={() => void fetchLabData()}
-              className="rounded-lg bg-[#2563eb] px-4 py-2 text-xs font-medium text-white hover:bg-[#1d4ed8] transition-colors"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-[#2563eb] px-4 text-xs font-medium text-white hover:bg-[#1d4ed8] transition-colors focus-visible:outline-2 focus-visible:outline-[#3b82f6] focus-visible:outline-offset-2"
             >
               Retry
             </button>

@@ -22,7 +22,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = __dirname;
 const PORT = Number(process.env.PORT ?? 3000);
-const IS_PROD = process.env.NODE_ENV === 'production';
+const IS_PROD =
+  process.argv.includes('--production') || process.env.NODE_ENV === 'production';
+if (IS_PROD) {
+  process.env.NODE_ENV = 'production';
+}
 
 const ALLOWED_REPO_ROOTS = new Set(['v6', 'male1591', 'playground-pack', 'renders', 'reports']);
 
@@ -284,6 +288,69 @@ function buildLabData(): LabDataResponse {
   return cachedLabData;
 }
 
+interface AthleteOverlayPayload {
+  P1: {
+    restGltfCoords: Array<[number, number, number]>;
+    penMaxMm: number[];
+    offsetsMm: Record<string, [number, number, number]>;
+  };
+  P2: {
+    restGltfCoords: Array<[number, number, number]>;
+    penMaxMm: number[];
+    offsetsMm: Record<string, [number, number, number]>;
+  };
+  offsetsAvailable: boolean;
+  offsetsSource: string;
+}
+
+let cachedOverlayData: AthleteOverlayPayload | null = null;
+
+function parseObjToGltfCoords(relPath: string): Array<[number, number, number]> {
+  const absPath = path.join(ROOT_DIR, relPath);
+  if (!fs.existsSync(absPath)) return [];
+  const raw = fs.readFileSync(absPath, 'utf-8');
+  const coords: Array<[number, number, number]> = [];
+  for (const line of raw.split(/\r?\n/)) {
+    if (line.startsWith('v ')) {
+      const parts = line.trim().split(/\s+/);
+      if (parts.length >= 4) {
+        const bx = Number(parts[1]);
+        const by = Number(parts[2]);
+        const bz = Number(parts[3]);
+        // Blender (Z-up) -> glTF (Y-up): (x, z, -y)
+        coords.push([bx, bz, -by]);
+      }
+    }
+  }
+  return coords;
+}
+
+function buildAthleteOverlayData(): AthleteOverlayPayload {
+  if (cachedOverlayData) return cachedOverlayData;
+  const p1Raw = readJsonSafe<RawVertexRecord[]>('playground-pack/P1_vertices.json') ?? [];
+  const p2Raw = readJsonSafe<RawVertexRecord[]>('playground-pack/P2_vertices.json') ?? [];
+  const offsetsRaw = readJsonSafe<{
+    P1?: Record<string, [number, number, number]>;
+    P2?: Record<string, [number, number, number]>;
+  }>('v6/exp_i/offsets.json');
+
+  cachedOverlayData = {
+    P1: {
+      restGltfCoords: parseObjToGltfCoords('playground-pack/P1_rest.obj'),
+      penMaxMm: p1Raw.map((v) => v.pen_max_mm),
+      offsetsMm: offsetsRaw?.P1 ?? {},
+    },
+    P2: {
+      restGltfCoords: parseObjToGltfCoords('playground-pack/P2_rest.obj'),
+      penMaxMm: p2Raw.map((v) => v.pen_max_mm),
+      offsetsMm: offsetsRaw?.P2 ?? {},
+    },
+    offsetsAvailable: Boolean(offsetsRaw && (offsetsRaw.P1 || offsetsRaw.P2)),
+    offsetsSource: 'v6/exp_i/offsets.json',
+  };
+  return cachedOverlayData;
+}
+
 async function startServer(): Promise<void> {
   const app = express();
 
@@ -293,6 +360,10 @@ async function startServer(): Promise<void> {
 
   app.get('/api/lab-data', (_req, res) => {
     res.json(buildLabData());
+  });
+
+  app.get('/api/athlete-overlay', (_req, res) => {
+    res.json(buildAthleteOverlayData());
   });
 
   app.use('/repo-assets/:rootDir', (req, res) => {
