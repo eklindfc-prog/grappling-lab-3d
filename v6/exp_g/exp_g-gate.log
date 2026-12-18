@@ -1,0 +1,3 @@
+00:01.453  blend            | Read blend: "C:\Users\Linus\GrappleMap-Neon-Lab\stage4-continuation-20261218\v6\exp_g\skinned-exp_g.blend"
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+[07_gate] VERDICT=NEEDS_CHANGES edge_viol=0 (kf=0, sub=0) edge=[0.1875,3.2280] comb_morph_max=21.8001mm glb=False threejs=True

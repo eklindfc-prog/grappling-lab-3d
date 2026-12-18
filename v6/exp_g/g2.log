@@ -1,0 +1,11 @@
+00:01.406  blend            | Read blend: "C:\Users\Linus\GrappleMap-Neon-Lab\stage4-continuation-20261218\v6\exp_g\g1.blend"
+[exp_f] protected anchor vertices {1: 200, 2: 200}
+[exp_f] P1 baseline=73 range=(0.15159581256834775, 11.432381957498958) eval_sec=0.1
+[exp_f] P1 edge 9-10 ring_smooth@0.5 -> 70 range=(0.1779824333826109, 11.432381957498958)
+[exp_f] P1 edge 8-9 pair_mutual@0.5 -> 69 range=(0.1886612126122132, 11.432381957498958)
+[exp_f] P2 baseline=0 range=(0.1875029200866592, 3.1416517022517967) eval_sec=0.1
+Info: Saved as "g2.blend"
+EXPF_DONE {'P1': (73, 69), 'P2': (0, 0)}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

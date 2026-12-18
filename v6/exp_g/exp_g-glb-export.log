@@ -1,0 +1,31 @@
+00:01.485  blend            | Read blend: "C:\Users\Linus\GrappleMap-Neon-Lab\stage4-continuation-20261218\v6\exp_g\skinned-exp_g.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+11:49:01 | INFO: Starting glTF 2.0 export
+11:49:01 | INFO: Extracting primitive: SK_L4607_P1_MeshData
+11:49:01 | INFO: Primitives created: 3
+11:49:01 | INFO: Extracting primitive: SK_L4607_P2_MeshData
+11:49:01 | INFO: Primitives created: 3
+11:49:01 | INFO: Finished glTF 2.0 export in 0.35999393463134766 s
+
+11:49:01 | INFO: Starting glTF 2.0 export
+11:49:01 | INFO: Extracting primitive: SK_L4626_P1_MeshData
+11:49:01 | INFO: Primitives created: 3
+11:49:02 | INFO: Extracting primitive: SK_L4626_P2_MeshData
+11:49:02 | INFO: Primitives created: 3
+11:49:02 | INFO: Finished glTF 2.0 export in 0.3717226982116699 s
+
+11:49:02 | INFO: Starting glTF 2.0 export
+11:49:02 | INFO: Extracting primitive: SK_L4679_P1_MeshData
+11:49:02 | INFO: Primitives created: 3
+11:49:02 | INFO: Extracting primitive: SK_L4679_P2_MeshData
+11:49:02 | INFO: Primitives created: 3
+11:49:02 | INFO: Finished glTF 2.0 export in 0.26720762252807617 s
+
+STAGE 4 SKINNED GLB STATUS: NEEDS_CHANGES
+  Combined size : 1694616 bytes (1.6161 MiB / 2.0 MiB)
+  Source verify : src_max=0.000000064 m
+  Bone verify   : rms=0.84mm max=9.48mm pair=4.14mm
+  Skin verify   : rms=17.96mm max=54.92mm pair=19.02mm
+  Cross-GLB br  : {'4607_end_vs_4626_start': {'source_m': 0.0, 'bone_m': 0.0, 'deformed_skin_m': 0.0, 'bone_ori_deg': 6.361109362927035e-15}, '4607_end_vs_4679_start': {'source_m': 0.0, 'bone_m': 0.0, 'deformed_skin_m': 0.0, 'bone_ori_deg': 6.361109362927035e-15}}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)

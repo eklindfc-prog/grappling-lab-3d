@@ -1,0 +1,5 @@
+STAGE 4 THREE.JS SKINNED VERIFICATION (v2): NEEDS_CHANGES
+  Size  : 1.6161 MiB (1694616 bytes / 2097152 budget)
+  Bone  : rms=0.84mm max=9.48mm pair=4.14mm
+  Skin  : rms=16.52mm max=51.87mm pair=16.92mm
+  Check : srcMax=0.00000008m nonFiniteVerts=0 weightViol=0
