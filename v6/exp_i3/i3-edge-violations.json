@@ -1,0 +1,7 @@
+{"candidate":"v6/exp_i3/i3.blend = h5 + v6/exp_i/offsets_i3.json (commit 3d3e6ab)",
+ "violating_edges":[
+  {"player":"P2","edge":[170,186],"frames":14,"worst_ratio":0.146,"rest_mm":25.9,"at":"4626 f6","bones":"neck/neck","offset_170":[0.0,0.0,-2.7],"offset_186":null},
+  {"player":"P2","edge":[157,173],"frames":6,"worst_ratio":0.166,"rest_mm":25.9,"at":"4679 f4","bones":"neck/neck","offset_157":[0.0,0.0,-2.7],"offset_173":null}],
+ "results":{"edge_range":[0.14607,3.22799],"audit480":{"frame_violations":23,"midframe_violations":382},
+  "self_pairs_gate":{"P1":483,"P2":527},"self_pairs_limit":{"P1":505,"P2":522},"self_pairs_i2":{"P1":483,"P2":534},
+  "cross_pairs_max":475,"gate":"14/18","glb_bytes":1912060}}
