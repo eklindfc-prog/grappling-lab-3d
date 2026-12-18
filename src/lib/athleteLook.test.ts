@@ -7,13 +7,16 @@ import {
   buildOffsetPreviewPositions,
   buildPenetrationColorArray,
   classifyAthleteMaterialSlot,
+  createAthleteLookBundle,
   createMicroDetailTexture,
   mapGlbVerticesToObj,
   penMmToHeatmapRgb,
 } from './athleteLook.ts';
+import { computeContactDelta, summarizeGateReport } from './labMetrics.ts';
+import type { ContactReportRaw, GateReportRaw } from './types.ts';
 
 describe('athleteLook material slot classification', () => {
-  it('matches exact v6/exp_h GLB material names by slot', () => {
+  it('matches exact v6/exp_h and v6/exp_i4 GLB material names by slot', () => {
     assert.deepEqual(
       classifyAthleteMaterialSlot('SK_L4626_P1_Mat_skin.001', 'SK_L4626_P1_Mesh', 0),
       { athlete: 'P1', slot: 'skin', slotIndex: 0 },
@@ -42,6 +45,23 @@ describe('athleteLook material slot classification', () => {
     assert.equal(bytes, 64 * 64 * 4);
     assert.ok(bytes <= 60 * 1024, `texture ${bytes} B exceeds 60 KB budget`);
     texture.dispose();
+  });
+
+  it('creates Athlete Look v2 bundle with 6 distinct shaded materials within texture budget', () => {
+    const bundle = createAthleteLookBundle();
+    assert.ok(bundle.textureBytes <= 60 * 1024);
+    const cacheKeys = new Set<string>();
+    for (const athlete of ['P1', 'P2'] as const) {
+      for (const slot of ['skin', 'rashguard', 'shorts'] as const) {
+        const mat = bundle.materials[athlete][slot];
+        assert.ok(mat, `missing ${athlete}.${slot} material`);
+        const key = mat.customProgramCacheKey();
+        assert.ok(key.includes('v2-r187'), `expected v2 shader key on ${athlete}.${slot}, got ${key}`);
+        cacheKeys.add(key);
+      }
+    }
+    assert.equal(cacheKeys.size, 6);
+    bundle.dispose();
   });
 });
 
@@ -110,9 +130,9 @@ describe('penetration heatmap colorization', () => {
   });
 });
 
-describe('v6/exp_i/offsets.json hard invariants', () => {
-  it('exists, keeps every anchor at 0 mm, stays <= 40 mm, and uses 1 decimal place', () => {
-    const offsetsPath = path.resolve(process.cwd(), 'v6/exp_i/offsets.json');
+describe('v6/exp_i/offsets_i4.json & exp_i4 verified artifacts', () => {
+  it('keeps every anchor at 0 mm, stays <= 40 mm, and uses 1 decimal place', () => {
+    const offsetsPath = path.resolve(process.cwd(), 'v6/exp_i/offsets_i4.json');
     const offsets = JSON.parse(fs.readFileSync(offsetsPath, 'utf-8')) as Record<
       'P1' | 'P2',
       Record<string, [number, number, number]>
@@ -140,5 +160,25 @@ describe('v6/exp_i/offsets.json hard invariants', () => {
         }
       }
     }
+  });
+
+  it('reads measured exp_i4 18/18 gate pass and contact reduction vs exp_h5', () => {
+    const gateRaw = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), 'v6/exp_i4/i4v3-gate.json'), 'utf-8'),
+    ) as GateReportRaw;
+    const gateSummary = summarizeGateReport(gateRaw);
+    assert.equal(gateSummary.total, 18);
+    assert.equal(gateSummary.passed, 18);
+    assert.equal(gateSummary.failed, 0);
+
+    const h5Contact = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), 'v6/exp_h/contact-h5.json'), 'utf-8'),
+    ) as ContactReportRaw;
+    const i4Contact = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), 'v6/exp_i4/contact-i4.json'), 'utf-8'),
+    ) as ContactReportRaw;
+    const delta = computeContactDelta(h5Contact.before, i4Contact.before);
+    assert.ok(delta.meanVertsDelta < 0, 'exp_i4 must reduce mean penetrating vertices vs exp_h5');
+    assert.ok(delta.maxDepthDeltaMm < 0, 'exp_i4 must reduce max depth vs exp_h5');
   });
 });

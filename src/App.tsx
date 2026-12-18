@@ -20,7 +20,7 @@ export function App() {
 
   // Shared 3D inspection state
   const [datasetMode, setDatasetMode] = useState<DatasetMode>('v6');
-  const [candidateId, setCandidateId] = useState<CandidateId>('exp_h5');
+  const [candidateId, setCandidateId] = useState<CandidateId>('exp_i4');
   const [clipId, setClipId] = useState<ClipId>('4626');
   const [maleVariantId, setMaleVariantId] = useState<Male1591VariantId>('pareto_blue');
   const [frame, setFrame] = useState<number>(19);
@@ -47,13 +47,16 @@ export function App() {
     void fetchLabData();
   }, [fetchLabData]);
 
-  const handleJumpToFrame = useCallback((targetClip: ClipId, targetFrame: number) => {
-    setDatasetMode('v6');
-    setCandidateId('exp_h5');
-    setClipId(targetClip);
-    setFrame(targetFrame);
-    setView('viewport');
-  }, []);
+  const handleJumpToFrame = useCallback(
+    (targetClip: ClipId, targetFrame: number, targetCandidate: CandidateId = 'exp_i4') => {
+      setDatasetMode('v6');
+      setCandidateId(targetCandidate);
+      setClipId(targetClip);
+      setFrame(targetFrame);
+      setView('viewport');
+    },
+    [],
+  );
 
   const handleInspectCandidate = useCallback((targetCandidate: CandidateId) => {
     setDatasetMode('v6');
@@ -64,41 +67,45 @@ export function App() {
   return (
     <div className="flex h-full min-h-screen flex-col bg-[#0e1116] text-[#f3f5f8]">
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 sm:gap-6 border-b border-white/10 bg-[#12161e] px-3 sm:px-6">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-6 border-b border-white/10 bg-[#12161e] px-2.5 sm:px-6">
         {/* Zone 1: Single-line wordmark */}
         <button
           type="button"
           onClick={() => setView('viewport')}
+          aria-label="Grappling Lab 3D"
           className="inline-flex min-h-[44px] min-w-[44px] items-center rounded-md px-1 text-sm sm:text-base font-semibold tracking-tight text-[#f3f5f8] hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#3b82f6] focus-visible:outline-offset-2"
         >
-          Grappling Lab 3D
+          <span className="sm:hidden">Grappling Lab</span>
+          <span className="hidden sm:inline">Grappling Lab 3D</span>
         </button>
 
         {/* Zone 2: 4 concise single-line navigation links */}
         <nav
           aria-label="Primary workspace views"
-          className="flex items-center gap-1 sm:gap-4 overflow-x-auto text-xs sm:text-sm font-medium"
+          className="flex items-center gap-0.5 sm:gap-4 text-xs sm:text-sm font-medium"
         >
           {(
             [
-              ['viewport', '3D Viewport'],
-              ['gates', 'Quality Gates'],
-              ['contact', 'Contact Analysis'],
-              ['renders', 'Render Sheets'],
-            ] as Array<[AppView, string]>
-          ).map(([id, label]) => (
+              ['viewport', '3D Viewport', '3D'],
+              ['gates', 'Quality Gates', 'Gates'],
+              ['contact', 'Contact Analysis', 'Contact'],
+              ['renders', 'Render Sheets', 'Sheets'],
+            ] as Array<[AppView, string, string]>
+          ).map(([id, label, shortLabel]) => (
             <button
               key={id}
               type="button"
               onClick={() => setView(id)}
+              aria-label={label}
               aria-current={view === id ? 'page' : undefined}
-              className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#3b82f6] focus-visible:outline-offset-2 ${
+              className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-1.5 sm:px-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#3b82f6] focus-visible:outline-offset-2 ${
                 view === id
                   ? 'text-[#f3f5f8] after:absolute after:inset-x-1 after:-bottom-[6px] after:h-[2px] after:bg-[#3b82f6]'
                   : 'text-[#9ba5b4] hover:text-[#f3f5f8]'
               }`}
             >
-              {label}
+              <span className="sm:hidden">{shortLabel}</span>
+              <span className="hidden sm:inline">{label}</span>
             </button>
           ))}
         </nav>

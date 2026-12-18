@@ -11,9 +11,9 @@ interface QualityGatesViewProps {
 type GateFilter = 'all' | 'passed' | 'failed';
 
 export function QualityGatesView({ labData, onInspectCandidate }: QualityGatesViewProps) {
-  const [selectedCandidate, setSelectedCandidate] = useState<'exp_h5' | 'exp_g2' | 'exp_g'>(
-    'exp_h5',
-  );
+  const [selectedCandidate, setSelectedCandidate] = useState<
+    'exp_i4' | 'exp_h5' | 'exp_g2' | 'exp_g'
+  >('exp_i4');
   const [gateFilter, setGateFilter] = useState<GateFilter>('all');
 
   const bundle = labData.candidates[selectedCandidate];
@@ -51,7 +51,8 @@ export function QualityGatesView({ labData, onInspectCandidate }: QualityGatesVi
             >
               {(
                 [
-                  ['exp_h5', 'exp_h5 (Latest)'],
+                  ['exp_i4', 'exp_i4 (18/18)'],
+                  ['exp_h5', 'exp_h5'],
                   ['exp_g2', 'exp_g2'],
                   ['exp_g', 'exp_g'],
                 ] as const
@@ -114,7 +115,7 @@ export function QualityGatesView({ labData, onInspectCandidate }: QualityGatesVi
             <div className="text-xs font-mono tabular-nums text-[#8a94a6]">
               {bundle.audit480Hz
                 ? `${bundle.audit480Hz.frames.toLocaleString()} frames · ${(bundle.audit480Hz.maxBlenderErrorM * 1e6).toFixed(2)} µm match`
-                : 'Available on exp_g2 & exp_h5'}
+                : 'Available on exp_g2, exp_h5 & exp_i4'}
             </div>
           </div>
 
@@ -197,7 +198,43 @@ export function QualityGatesView({ labData, onInspectCandidate }: QualityGatesVi
             </div>
           </div>
 
-          {/* Explicit explanation of the two remaining failures */}
+          {/* Explicit measured summary for either full PASS or remaining failures */}
+          {bundle.gateReport && gateSummary.failed === 0 && gateSummary.total > 0 && (
+            <div className="rounded-xl border border-emerald-500/25 bg-[#161b22] p-5 space-y-2 text-sm text-[#cbd5e1]">
+              <div className="font-semibold text-emerald-400">
+                All {gateSummary.total} Quality Gates Passed (Measured)
+              </div>
+              <p className="text-xs leading-relaxed text-[#9ba5b4]">
+                <strong className="text-[#f3f5f8]">Self / cross intersections:</strong> P1 max{' '}
+                <span className="font-mono tabular-nums text-[#f3f5f8]">
+                  {bundle.gateReport.metrics.self_intersection_max_pairs['1']}
+                </span>{' '}
+                (limit {bundle.gateReport.metrics.baseline_self_intersection_max_pairs['1']}), P2
+                max{' '}
+                <span className="font-mono tabular-nums text-[#f3f5f8]">
+                  {bundle.gateReport.metrics.self_intersection_max_pairs['2']}
+                </span>{' '}
+                (limit {bundle.gateReport.metrics.baseline_self_intersection_max_pairs['2']}),
+                cross-player max{' '}
+                <span className="font-mono tabular-nums text-[#f3f5f8]">
+                  {bundle.gateReport.metrics.cross_player_max_pairs}
+                </span>{' '}
+                (baseline {bundle.gateReport.metrics.baseline_cross_player_max_pairs}).
+              </p>
+              <p className="text-xs leading-relaxed text-[#9ba5b4]">
+                <strong className="text-[#f3f5f8]">Exporter &amp; Three.js r187 parity:</strong>{' '}
+                Blender GLB exporter v3 (morph-before-skinning) matches Three.js r187 runtime
+                validation at{' '}
+                <span className="font-mono tabular-nums text-[#f3f5f8]">
+                  {bundle.threejsReport
+                    ? `${(bundle.threejsReport.accuracy.deformedSkinRms * 1000).toFixed(2)} mm RMS / ${(bundle.threejsReport.accuracy.deformedSkinMaxErr * 1000).toFixed(2)} mm max`
+                    : '13.93 mm RMS / 40.96 mm max'}
+                </span>
+                .
+              </p>
+            </div>
+          )}
+
           {bundle.gateReport && gateSummary.failed > 0 && (
             <div className="rounded-xl border border-white/10 bg-[#161b22] p-5 space-y-2 text-sm text-[#cbd5e1]">
               <div className="font-semibold text-[#f3f5f8]">Measured Details on Failing Gates</div>
@@ -256,13 +293,19 @@ export function QualityGatesView({ labData, onInspectCandidate }: QualityGatesVi
                     <td className="px-4 py-3">538</td>
                     <td className="px-4 py-3">1.60 MiB</td>
                   </tr>
-                  {(['exp_g', 'exp_g2', 'exp_h5'] as const).map((cid) => {
+                  {(['exp_g', 'exp_g2', 'exp_h5', 'exp_i4'] as const).map((cid) => {
                     const c = labData.candidates[cid];
                     const s = summarizeGateReport(c.gateReport);
                     return (
-                      <tr key={cid} className={cid === selectedCandidate ? 'bg-white/[0.03]' : ''}>
-                        <td className="px-4 py-3 font-sans font-medium text-[#f3f5f8]">{cid}</td>
-                        <td className="px-4 py-3">
+                      <tr key={cid} className={cid === selectedCandidate ? 'bg-white/[0.04]' : ''}>
+                        <td className="px-4 py-3 font-sans font-medium text-[#f3f5f8]">
+                          {cid === 'exp_i4' ? 'exp_i4 (verified)' : cid}
+                        </td>
+                        <td
+                          className={`px-4 py-3 ${
+                            s.total > 0 && s.failed === 0 ? 'text-emerald-400 font-semibold' : ''
+                          }`}
+                        >
                           {s.passed} / {s.total}
                         </td>
                         <td className="px-4 py-3 text-emerald-400">

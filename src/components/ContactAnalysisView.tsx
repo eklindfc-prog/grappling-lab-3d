@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import type { ClipId, FrameContactEntry, LabDataResponse } from '../lib/types';
+import type { CandidateId, ClipId, FrameContactEntry, LabDataResponse } from '../lib/types';
 import { computeContactDelta } from '../lib/labMetrics';
 
 interface ContactAnalysisViewProps {
   labData: LabDataResponse;
   initialClip: ClipId;
-  onJumpToFrame: (clipId: ClipId, frame: number) => void;
+  onJumpToFrame: (clipId: ClipId, frame: number, candidate?: CandidateId) => void;
 }
 
 type ContactMetric = 'maxDepth' | 'penetratingVerts' | 'triPairs';
@@ -31,18 +31,30 @@ export function ContactAnalysisView({
 
   const baselineReport = labData.contactBaseline;
   const h5Report = labData.contactH5;
+  const i4Report = labData.contactI4;
+  const latestReport = i4Report ?? h5Report;
+  const latestLabel = i4Report ? 'exp_i4' : 'exp_h5';
+  const latestCandidate: CandidateId = i4Report ? 'exp_i4' : 'exp_h5';
 
-  const delta = useMemo(() => {
-    if (!baselineReport || !h5Report) return null;
-    return computeContactDelta(baselineReport.before, h5Report.before);
-  }, [baselineReport, h5Report]);
+  const deltaVsBase = useMemo(() => {
+    if (!baselineReport || !latestReport) return null;
+    return computeContactDelta(baselineReport.before, latestReport.before);
+  }, [baselineReport, latestReport]);
+
+  const deltaVsH5 = useMemo(() => {
+    if (!h5Report || !i4Report) return null;
+    return computeContactDelta(h5Report.before, i4Report.before);
+  }, [h5Report, i4Report]);
 
   const baseFrames = baselineReport?.before_detail[clipId] ?? [];
   const h5Frames = h5Report?.before_detail[clipId] ?? [];
+  const i4Frames = i4Report?.before_detail[clipId] ?? [];
+  const primaryFrames = i4Frames.length > 0 ? i4Frames : h5Frames;
 
-  const safeIdx = Math.max(0, Math.min(h5Frames.length - 1, selectedFrameIdx));
+  const safeIdx = Math.max(0, Math.min(primaryFrames.length - 1, selectedFrameIdx));
   const activeBase = baseFrames[safeIdx] ?? null;
   const activeH5 = h5Frames[safeIdx] ?? null;
+  const activePrimary = primaryFrames[safeIdx] ?? null;
 
   // Compute SVG polyline coordinates
   const chartW = 880;
@@ -54,10 +66,11 @@ export function ContactAnalysisView({
   const innerW = chartW - padL - padR;
   const innerH = chartH - padT - padB;
 
-  const { maxVal, basePoints, h5Points, yTicks } = useMemo(() => {
+  const { maxVal, basePoints, h5Points, i4Points, primaryPoints, yTicks } = useMemo(() => {
     const vals: number[] = [];
     for (const f of baseFrames) vals.push(extractMetric(f, metric));
     for (const f of h5Frames) vals.push(extractMetric(f, metric));
+    for (const f of i4Frames) vals.push(extractMetric(f, metric));
     const rawMax = Math.max(10, ...vals);
     const niceMax = Math.ceil(rawMax / 10) * 10;
 
@@ -65,36 +78,36 @@ export function ContactAnalysisView({
       len <= 1 ? padL : padL + (i / (len - 1)) * innerW;
     const toY = (v: number) => padT + innerH - (v / niceMax) * innerH;
 
-    const bPts = baseFrames.map((f, i) => ({
-      x: toX(i, baseFrames.length),
-      y: toY(extractMetric(f, metric)),
-      frame: f.frame,
-      kf: f.kf,
-      val: extractMetric(f, metric),
-    }));
-    const hPts = h5Frames.map((f, i) => ({
-      x: toX(i, h5Frames.length),
-      y: toY(extractMetric(f, metric)),
-      frame: f.frame,
-      kf: f.kf,
-      val: extractMetric(f, metric),
-    }));
+    const toPts = (frames: FrameContactEntry[]) =>
+      frames.map((f, i) => ({
+        x: toX(i, frames.length),
+        y: toY(extractMetric(f, metric)),
+        frame: f.frame,
+        kf: f.kf,
+        val: extractMetric(f, metric),
+      }));
+
+    const bPts = toPts(baseFrames);
+    const hPts = toPts(h5Frames);
+    const iPts = toPts(i4Frames);
 
     return {
       maxVal: niceMax,
       basePoints: bPts,
       h5Points: hPts,
+      i4Points: iPts,
+      primaryPoints: iPts.length > 0 ? iPts : hPts,
       yTicks: [0, niceMax * 0.25, niceMax * 0.5, niceMax * 0.75, niceMax],
     };
-  }, [baseFrames, h5Frames, metric, innerW, innerH]);
+  }, [baseFrames, h5Frames, i4Frames, metric, innerW, innerH]);
 
   const metricUnit =
     metric === 'maxDepth' ? 'mm' : metric === 'penetratingVerts' ? 'verts' : 'tri pairs';
 
   const peakFrame = useMemo(() => {
-    let best = h5Frames[0] ?? null;
+    let best = primaryFrames[0] ?? null;
     let bestVal = -1;
-    for (const f of h5Frames) {
+    for (const f of primaryFrames) {
       const v = extractMetric(f, metric);
       if (v > bestVal) {
         bestVal = v;
@@ -102,7 +115,7 @@ export function ContactAnalysisView({
       }
     }
     return best;
-  }, [h5Frames, metric]);
+  }, [primaryFrames, metric]);
 
   return (
     <main className="flex-1 overflow-y-auto bg-[#0e1116]">
@@ -114,8 +127,9 @@ export function ContactAnalysisView({
               Contact Penetration &amp; Morph Headroom Analysis
             </h1>
             <p className="text-sm text-[#9ba5b4] max-w-2xl">
-              Per-frame 3-ray parity penetration comparison between exp_g2 baseline and exp_h5
-              sparse contact morphs, paired with Stage 4E bone-region headroom diagnostics.
+              Per-frame 3-ray parity penetration progression from exp_g2 baseline through exp_h5
+              contact morphs to verified exp_i4 rest-space taper, paired with Stage 4E headroom
+              diagnostics.
             </p>
           </div>
 
@@ -149,42 +163,49 @@ export function ContactAnalysisView({
         </div>
 
         {/* Delta Summary Cards */}
-        {baselineReport && h5Report && delta && (
+        {baselineReport && latestReport && deltaVsBase && (
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-white/10 bg-[#161b22] p-5 space-y-1">
-              <div className="text-xs text-[#9ba5b4]">Mean Penetrating Vertices</div>
+              <div className="text-xs text-[#9ba5b4]">
+                Mean Penetrating Vertices ({latestLabel})
+              </div>
               <div className="text-2xl font-semibold font-mono tabular-nums text-[#f3f5f8]">
-                {h5Report.before.mean_penetrating_verts.toFixed(1)}
+                {latestReport.before.mean_penetrating_verts.toFixed(1)}
               </div>
               <div className="text-xs font-mono tabular-nums text-emerald-400">
-                {delta.meanVertsDelta} ({delta.meanVertsPct}%) vs exp_g2
+                {deltaVsBase.meanVertsDelta} ({deltaVsBase.meanVertsPct}%) vs exp_g2
+                {deltaVsH5 ? ` · ${deltaVsH5.meanVertsDelta} vs h5` : ''}
               </div>
             </div>
 
             <div className="rounded-xl border border-white/10 bg-[#161b22] p-5 space-y-1">
-              <div className="text-xs text-[#9ba5b4]">Max Penetration Depth</div>
+              <div className="text-xs text-[#9ba5b4]">Max Penetration Depth ({latestLabel})</div>
               <div className="text-2xl font-semibold font-mono tabular-nums text-[#f3f5f8]">
-                {h5Report.before.max_depth_mm.toFixed(1)} mm
+                {latestReport.before.max_depth_mm.toFixed(1)} mm
               </div>
               <div className="text-xs font-mono tabular-nums text-emerald-400">
-                {delta.maxDepthDeltaMm.toFixed(1)} mm ({delta.maxDepthPct}%) vs 76.3 mm
+                {deltaVsBase.maxDepthDeltaMm.toFixed(1)} mm ({deltaVsBase.maxDepthPct}%) vs{' '}
+                {baselineReport.before.max_depth_mm.toFixed(1)} mm
               </div>
             </div>
 
             <div className="rounded-xl border border-white/10 bg-[#161b22] p-5 space-y-1">
-              <div className="text-xs text-[#9ba5b4]">Cross-Player Tri Pairs (69f)</div>
+              <div className="text-xs text-[#9ba5b4]">
+                Cross-Player Tri Pairs (69f · {latestLabel})
+              </div>
               <div className="text-2xl font-semibold font-mono tabular-nums text-[#f3f5f8]">
-                {h5Report.before.sum_tri_pairs.toLocaleString()}
+                {latestReport.before.sum_tri_pairs.toLocaleString()}
               </div>
               <div className="text-xs font-mono tabular-nums text-emerald-400">
-                {delta.sumTriPairsDelta.toLocaleString()} ({delta.sumTriPairsPct}%) vs exp_g2
+                {deltaVsBase.sumTriPairsDelta.toLocaleString()} ({deltaVsBase.sumTriPairsPct}%) vs
+                exp_g2
               </div>
             </div>
 
             <div className="rounded-xl border border-white/10 bg-[#161b22] p-5 space-y-1">
               <div className="text-xs text-[#9ba5b4]">Active Morph Budget Cap</div>
               <div className="text-2xl font-semibold font-mono tabular-nums text-[#f3f5f8]">
-                {h5Report.params.budget_mm.toFixed(1)} mm
+                {latestReport.params.budget_mm.toFixed(1)} mm
               </div>
               <div className="text-xs font-mono tabular-nums text-[#8a94a6]">
                 156 P1 / 154 P2 verts at &lt;0.5 mm room
@@ -198,9 +219,9 @@ export function ContactAnalysisView({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5">
               <h2 className="text-base font-semibold text-[#f3f5f8]">
-                Clip {clipId} Frame Curve · Baseline (exp_g2) vs Contact Morphs (exp_h5)
+                Clip {clipId} Frame Curve · exp_g2 vs exp_h5 vs exp_i4
               </h2>
-              <div className="flex items-center gap-4 text-xs text-[#9ba5b4]">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#9ba5b4]">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="inline-block h-0.5 w-4 bg-[#f59e0b]" aria-hidden="true" />
                   <span>exp_g2 baseline</span>
@@ -209,6 +230,12 @@ export function ContactAnalysisView({
                   <span className="inline-block h-0.5 w-4 bg-[#3b82f6]" aria-hidden="true" />
                   <span>exp_h5 contact morphs</span>
                 </span>
+                {i4Points.length > 0 && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-block h-0.5 w-4 bg-[#10b981]" aria-hidden="true" />
+                    <span>exp_i4 verified (18/18)</span>
+                  </span>
+                )}
               </div>
             </div>
 
@@ -313,14 +340,26 @@ export function ContactAnalysisView({
                 <polyline
                   fill="none"
                   stroke="#3b82f6"
-                  strokeWidth={2.5}
+                  strokeWidth={i4Points.length > 0 ? 1.8 : 2.5}
+                  strokeOpacity={i4Points.length > 0 ? 0.78 : 1}
                   points={h5Points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
                 />
               )}
 
+              {/* i4 polyline (verified latest) */}
+              {i4Points.length > 1 && (
+                <polyline
+                  fill="none"
+                  stroke="#10b981"
+                  strokeWidth={2.6}
+                  points={i4Points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
+                />
+              )}
+
               {/* Interactive frame nodes & keyframe markers */}
-              {h5Points.map((pt, i) => {
+              {primaryPoints.map((pt, i) => {
                 const isSelected = i === safeIdx;
+                const nodeColor = i4Points.length > 0 ? '#10b981' : '#3b82f6';
                 return (
                   <g key={pt.frame}>
                     {pt.kf && (
@@ -333,7 +372,7 @@ export function ContactAnalysisView({
                         strokeWidth={1}
                       />
                     )}
-                    {(pt.kf || i === h5Points.length - 1) && (
+                    {(pt.kf || i === primaryPoints.length - 1) && (
                       <text
                         x={pt.x}
                         y={chartH - 10}
@@ -349,8 +388,8 @@ export function ContactAnalysisView({
                       cx={pt.x}
                       cy={pt.y}
                       r={isSelected ? 5.5 : pt.kf ? 3.5 : 2.5}
-                      fill={isSelected ? '#f3f5f8' : '#3b82f6'}
-                      stroke={isSelected ? '#3b82f6' : 'none'}
+                      fill={isSelected ? '#f3f5f8' : nodeColor}
+                      stroke={isSelected ? nodeColor : 'none'}
                       strokeWidth={isSelected ? 2 : 0}
                       className="cursor-pointer"
                       onClick={() => setSelectedFrameIdx(i)}
@@ -362,37 +401,51 @@ export function ContactAnalysisView({
           </div>
 
           {/* Selected Frame Inspector Bar */}
-          {activeH5 && activeBase && (
+          {activePrimary && activeBase && (
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4">
               <div className="space-y-1">
                 <div className="text-sm font-semibold text-[#f3f5f8]">
-                  Frame {activeH5.frame} {activeH5.kf ? '· Keyframe' : '· Subframe'}
+                  Frame {activePrimary.frame} {activePrimary.kf ? '· Keyframe' : '· Subframe'}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono tabular-nums text-[#9ba5b4]">
                   <span>
                     exp_g2: {extractMetric(activeBase, metric).toFixed(1)} {metricUnit}
                   </span>
-                  <span aria-hidden="true">→</span>
-                  <span className="text-[#60a5fa]">
-                    exp_h5: {extractMetric(activeH5, metric).toFixed(1)} {metricUnit}
+                  {activeH5 && (
+                    <>
+                      <span aria-hidden="true">→</span>
+                      <span className="text-[#60a5fa]">
+                        exp_h5: {extractMetric(activeH5, metric).toFixed(1)} {metricUnit}
+                      </span>
+                    </>
+                  )}
+                  {i4Report && (
+                    <>
+                      <span aria-hidden="true">→</span>
+                      <span className="text-emerald-400">
+                        exp_i4: {extractMetric(activePrimary, metric).toFixed(1)} {metricUnit}
+                      </span>
+                    </>
+                  )}
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    P1→P2 {activePrimary.P1_in_P2.verts}v ({activePrimary.P1_in_P2.max_mm.toFixed(1)}{' '}
+                    mm)
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>
-                    P1→P2 {activeH5.P1_in_P2.verts}v ({activeH5.P1_in_P2.max_mm.toFixed(1)} mm)
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    P2→P1 {activeH5.P2_in_P1.verts}v ({activeH5.P2_in_P1.max_mm.toFixed(1)} mm)
+                    P2→P1 {activePrimary.P2_in_P1.verts}v ({activePrimary.P2_in_P1.max_mm.toFixed(1)}{' '}
+                    mm)
                   </span>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
-                {peakFrame && peakFrame.frame !== activeH5.frame && (
+                {peakFrame && peakFrame.frame !== activePrimary.frame && (
                   <button
                     type="button"
                     onClick={() => {
-                      const idx = h5Frames.findIndex((f) => f.frame === peakFrame.frame);
+                      const idx = primaryFrames.findIndex((f) => f.frame === peakFrame.frame);
                       if (idx >= 0) setSelectedFrameIdx(idx);
                     }}
                     className="rounded-lg border border-white/12 bg-[#0d1117] px-3 py-1.5 text-xs font-medium text-[#cbd5e1] hover:text-white transition-colors whitespace-nowrap shrink-0"
@@ -402,10 +455,10 @@ export function ContactAnalysisView({
                 )}
                 <button
                   type="button"
-                  onClick={() => onJumpToFrame(clipId, activeH5.frame)}
+                  onClick={() => onJumpToFrame(clipId, activePrimary.frame, latestCandidate)}
                   className="rounded-lg bg-[#2563eb] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#1d4ed8] transition-colors whitespace-nowrap shrink-0"
                 >
-                  Inspect Frame {activeH5.frame} in 3D
+                  Inspect {latestLabel} F{activePrimary.frame} in 3D
                 </button>
               </div>
             </div>

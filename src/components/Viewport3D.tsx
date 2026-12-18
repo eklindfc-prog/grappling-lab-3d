@@ -44,6 +44,7 @@ import {
 export type CameraPreset = 'threeQuarter' | 'front' | 'side' | 'top' | 'closeup';
 export type DatasetMode = 'v6' | 'male1591';
 export type LookMode = 'athlete' | 'original';
+export type SceneTheme = 'studio' | 'lightMat';
 
 interface MeshAthleteMeta {
   athlete: AthleteId;
@@ -100,26 +101,49 @@ function detectSoftwareWebGL(): boolean {
   }
 }
 
-function createMatTexture(maxAnisotropy: number): THREE.CanvasTexture {
+function createMatTexture(
+  maxAnisotropy: number,
+  theme: SceneTheme = 'studio',
+): THREE.CanvasTexture {
   const size = 1024;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#181e27';
+    const isLight = theme === 'lightMat';
+    ctx.fillStyle = isLight ? '#d4dbe4' : '#18202c';
     ctx.fillRect(0, 0, size, size);
 
-    // Subtle tatami grain texture
-    ctx.fillStyle = 'rgba(255,255,255,0.015)';
-    for (let y = 0; y < size; y += 8) {
-      ctx.fillRect(0, y, size, 1);
+    // Subtle woven tatami grain (alternating tile directions)
+    const step = size / 8;
+    for (let ty = 0; ty < 8; ty++) {
+      for (let tx = 0; tx < 8; tx++) {
+        const horiz = (tx + ty) % 2 === 0;
+        ctx.fillStyle = isLight
+          ? horiz
+            ? 'rgba(15, 23, 42, 0.024)'
+            : 'rgba(255, 255, 255, 0.04)'
+          : horiz
+            ? 'rgba(255, 255, 255, 0.018)'
+            : 'rgba(148, 163, 184, 0.012)';
+        const x0 = tx * step;
+        const y0 = ty * step;
+        if (horiz) {
+          for (let y = y0; y < y0 + step; y += 6) {
+            ctx.fillRect(x0, y, step, 1);
+          }
+        } else {
+          for (let x = x0; x < x0 + step; x += 6) {
+            ctx.fillRect(x, y0, 1, step);
+          }
+        }
+      }
     }
 
     // 1-meter mat tile grid
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.strokeStyle = isLight ? 'rgba(51, 65, 85, 0.16)' : 'rgba(148, 163, 184, 0.14)';
     ctx.lineWidth = 2;
-    const step = size / 8;
     for (let i = 0; i <= 8; i++) {
       const p = i * step;
       ctx.beginPath();
@@ -133,14 +157,14 @@ function createMatTexture(maxAnisotropy: number): THREE.CanvasTexture {
     }
 
     // Competition zone ring
-    ctx.strokeStyle = 'rgba(59, 130, 246, 0.28)';
+    ctx.strokeStyle = isLight ? 'rgba(37, 99, 235, 0.34)' : 'rgba(59, 130, 246, 0.30)';
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(size / 2, size / 2, size * 0.34, 0, Math.PI * 2);
     ctx.stroke();
 
     // Inner center crosshair
-    ctx.strokeStyle = 'rgba(226, 232, 240, 0.2)';
+    ctx.strokeStyle = isLight ? 'rgba(30, 41, 59, 0.24)' : 'rgba(226, 232, 240, 0.20)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(size / 2 - 26, size / 2);
@@ -149,7 +173,8 @@ function createMatTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.lineTo(size / 2, size / 2 + 26);
     ctx.stroke();
 
-    // Smooth radial vignette fading mat perimeter cleanly into the #0e1116 studio backdrop
+    // Smooth radial vignette fading mat perimeter cleanly into studio/light backdrop
+    const fadeRgb = isLight ? '207, 214, 223' : '14, 17, 22';
     const edgeFade = ctx.createRadialGradient(
       size / 2,
       size / 2,
@@ -158,9 +183,9 @@ function createMatTexture(maxAnisotropy: number): THREE.CanvasTexture {
       size / 2,
       size * 0.495,
     );
-    edgeFade.addColorStop(0, 'rgba(14, 17, 22, 0)');
-    edgeFade.addColorStop(0.7, 'rgba(14, 17, 22, 0.35)');
-    edgeFade.addColorStop(1, 'rgba(14, 17, 22, 1)');
+    edgeFade.addColorStop(0, `rgba(${fadeRgb}, 0)`);
+    edgeFade.addColorStop(0.7, `rgba(${fadeRgb}, 0.38)`);
+    edgeFade.addColorStop(1, `rgba(${fadeRgb}, 1)`);
     ctx.fillStyle = edgeFade;
     ctx.fillRect(0, 0, size, size);
   }
@@ -244,12 +269,14 @@ export function Viewport3D({
   const [wireframe, setWireframe] = useState(false);
   const [showSkeleton, setShowSkeleton] = useState(false);
   const [lookMode, setLookMode] = useState<LookMode>('athlete');
+  const [sceneTheme, setSceneTheme] = useState<SceneTheme>('studio');
   const [previewOffsets, setPreviewOffsets] = useState(false);
   const [showHeatmap, setShowHeatmap] = useState(false);
   const [overlayData, setOverlayData] = useState<AthleteOverlayPayload | null>(null);
   const [mappingReport, setMappingReport] = useState<VertexMappingReport | null>(null);
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [activePreset, setActivePreset] = useState<CameraPreset>('threeQuarter');
+  const lastFramedKeyRef = useRef<string>('');
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState(false);
@@ -298,12 +325,14 @@ export function Viewport3D({
     wireframe,
     showSkeleton,
     lookMode,
+    sceneTheme,
     previewOffsets,
     showHeatmap,
     overlayData,
     frame,
     totalFrames: activeClip.totalFrames,
     datasetMode,
+    candidateId,
     onFrameChange,
   });
   stateRef.current = {
@@ -312,12 +341,14 @@ export function Viewport3D({
     wireframe,
     showSkeleton,
     lookMode,
+    sceneTheme,
     previewOffsets,
     showHeatmap,
     overlayData,
     frame,
     totalFrames: activeClip.totalFrames,
     datasetMode,
+    candidateId,
     onFrameChange,
   };
 
@@ -343,6 +374,7 @@ export function Viewport3D({
     applyPreset: (preset: CameraPreset, instant?: boolean, onRendered?: () => void) => void;
     applyWireframe: (enabled: boolean) => void;
     applySkeletonVisible: (visible: boolean) => void;
+    applySceneTheme: (theme: SceneTheme) => void;
     bindOverlayToCurrentModel: (payload: AthleteOverlayPayload) => void;
     syncVisualModes: () => void;
   } | null>(null);
@@ -369,7 +401,7 @@ export function Viewport3D({
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.94;
+    renderer.toneMappingExposure = 1.02;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
@@ -384,10 +416,10 @@ export function Viewport3D({
     pmremGenerator.dispose();
 
     // Calibrated three-point + soft hemisphere studio lighting tuned for 390x844 & desktop
-    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1a202c, 0.46);
+    const hemiLight = new THREE.HemisphereLight(0xdcebff, 0x1e2533, 0.52);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.24);
+    const keyLight = new THREE.DirectionalLight(0xfff2df, 1.38);
     keyLight.position.set(3.2, 5.2, 3.6);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
@@ -403,12 +435,12 @@ export function Viewport3D({
     }
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xc7d2fe, 0.30);
-    fillLight.position.set(-2.9, 2.2, 2.8);
+    const fillLight = new THREE.DirectionalLight(0xc8d9ff, 0.36);
+    fillLight.position.set(-2.9, 2.3, 2.8);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.64);
-    rimLight.position.set(-3.4, 2.8, -3.2);
+    const rimLight = new THREE.DirectionalLight(0xa5d2ff, 0.78);
+    rimLight.position.set(-3.4, 2.9, -3.2);
     scene.add(rimLight);
 
     const lookBundle = createAthleteLookBundle();
@@ -422,15 +454,17 @@ export function Viewport3D({
       lookBundle.heatmapMaterial,
     ]);
 
-    // Seamless Circular Grappling Studio Mat (edge-faded into backdrop)
-    const matTexture = createMatTexture(renderer.capabilities.getMaxAnisotropy());
+    // Seamless Circular Grappling Tatami Mats (Studio dark & Light competition mat)
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const studioMatTexture = createMatTexture(maxAniso, 'studio');
+    const lightMatTexture = createMatTexture(maxAniso, 'lightMat');
     const matGeo = new THREE.CircleGeometry(7.2, 64);
     const matMaterial = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      map: matTexture,
+      map: studioMatTexture,
       roughness: 0.9,
-      metalness: 0.04,
-      envMapIntensity: 0.25,
+      metalness: 0.03,
+      envMapIntensity: 0.24,
     });
     const matMesh = new THREE.Mesh(matGeo, matMaterial);
     matMesh.rotation.x = -Math.PI / 2;
@@ -444,7 +478,7 @@ export function Viewport3D({
     const shadowMat = new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.56,
       depthWrite: false,
     });
     const shadowDisc = new THREE.Mesh(shadowGeo, shadowMat);
@@ -606,7 +640,9 @@ export function Viewport3D({
 
       // Slightly lower look target so the hero subject frames cleanly above the bottom control dock
       const targetLook = c.clone();
-      targetLook.y = Math.max(0.08, c.y - engine.modelRadius * (isPortrait ? 0.34 : 0.14));
+      targetLook.y = isPortrait
+        ? c.y - engine.modelRadius * 0.56
+        : Math.max(0.06, c.y - engine.modelRadius * 0.14);
       const targetPos = targetLook.clone();
 
       if (preset === 'threeQuarter') {
@@ -660,6 +696,31 @@ export function Viewport3D({
       requestRender();
     }
 
+    function applySceneTheme(theme: SceneTheme) {
+      const isLight = theme === 'lightMat';
+      scene.background = new THREE.Color(isLight ? 0xcfd6df : 0x0e1116);
+      matMaterial.map = isLight ? lightMatTexture : studioMatTexture;
+      matMaterial.roughness = isLight ? 0.92 : 0.9;
+      matMaterial.needsUpdate = true;
+
+      hemiLight.color.setHex(isLight ? 0xf1f5f9 : 0xcbdfff);
+      hemiLight.groundColor.setHex(isLight ? 0x64748b : 0x161c28);
+      hemiLight.intensity = isLight ? 0.44 : 0.34;
+
+      keyLight.color.setHex(isLight ? 0xfff8ee : 0xfff3e2);
+      keyLight.intensity = isLight ? 2.05 : 2.35;
+
+      fillLight.color.setHex(isLight ? 0xdbeafe : 0x9ec5ff);
+      fillLight.intensity = isLight ? 0.42 : 0.34;
+
+      rimLight.color.setHex(isLight ? 0xf8fafc : 0x93c5fd);
+      rimLight.intensity = isLight ? 0.72 : 1.15;
+
+      shadowMat.opacity = isLight ? 0.40 : 0.62;
+      renderer.toneMappingExposure = isLight ? 0.94 : 0.98;
+      requestRender();
+    }
+
     function bindOverlayToCurrentModel(payload: AthleteOverlayPayload) {
       let totalMatched = 0;
       let totalGlb = 0;
@@ -709,8 +770,15 @@ export function Viewport3D({
     }
 
     function syncVisualModes() {
-      const { lookMode: curLook, previewOffsets: curPreview, showHeatmap: curHeatmap, wireframe: curWire, datasetMode: curMode } =
-        stateRef.current;
+      const {
+        lookMode: curLook,
+        previewOffsets: curPreview,
+        showHeatmap: curHeatmap,
+        wireframe: curWire,
+        datasetMode: curMode,
+        candidateId: curCandidate,
+      } = stateRef.current;
+      const allowPreviewOffsets = curMode === 'v6' && curPreview && curCandidate !== 'exp_i4';
 
       modelGroup.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
@@ -733,13 +801,13 @@ export function Viewport3D({
         const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute | undefined;
         if (posAttr && posAttr.array instanceof Float32Array) {
           const desired =
-            curMode === 'v6' && curPreview && meta.previewPositions
+            allowPreviewOffsets && meta.previewPositions
               ? meta.previewPositions
               : meta.basePositions;
           if (posAttr.array.length === desired.length) {
             posAttr.array.set(desired);
             posAttr.needsUpdate = true;
-            if (curMode === 'v6' && curPreview && meta.previewPositions) {
+            if (allowPreviewOffsets && meta.previewPositions) {
               mesh.geometry.computeVertexNormals();
             } else if (meta.baseNormals) {
               const normAttr = mesh.geometry.attributes.normal as THREE.BufferAttribute | undefined;
@@ -814,6 +882,7 @@ export function Viewport3D({
       applyPreset,
       applyWireframe,
       applySkeletonVisible,
+      applySceneTheme,
       bindOverlayToCurrentModel,
       syncVisualModes,
     };
@@ -832,7 +901,8 @@ export function Viewport3D({
       lookBundle.dispose();
       matGeo.dispose();
       matMaterial.dispose();
-      matTexture.dispose();
+      studioMatTexture.dispose();
+      lightMatTexture.dispose();
       shadowGeo.dispose();
       shadowMat.dispose();
       shadowTex.dispose();
@@ -1018,12 +1088,26 @@ export function Viewport3D({
           bones: boneSet.size,
           animations: gltf.animations.length,
         });
-        setActivePreset('threeQuarter');
-        engine.applyPreset('threeQuarter', true, () => {
-          if (!cancelled) {
-            setLoadState('ready');
-          }
-        });
+
+        const frameKey =
+          stateRef.current.datasetMode === 'v6' ? `v6:${clipId}` : `male1591:${maleVariantId}`;
+        const shouldReframe = lastFramedKeyRef.current !== frameKey;
+        lastFramedKeyRef.current = frameKey;
+
+        if (shouldReframe) {
+          setActivePreset('threeQuarter');
+          engine.applyPreset('threeQuarter', true, () => {
+            if (!cancelled) {
+              setLoadState('ready');
+            }
+          });
+        } else {
+          engine.requestRender(() => {
+            if (!cancelled) {
+              setLoadState('ready');
+            }
+          });
+        }
       },
       undefined,
       (error) => {
@@ -1065,7 +1149,11 @@ export function Viewport3D({
   // Sync Original/Athlete look, Preview offsets, Penetration heatmap & wireframe toggles
   useEffect(() => {
     engineRef.current?.syncVisualModes();
-  }, [lookMode, previewOffsets, showHeatmap, wireframe, datasetMode]);
+  }, [lookMode, previewOffsets, showHeatmap, wireframe, datasetMode, candidateId]);
+
+  useEffect(() => {
+    engineRef.current?.applySceneTheme(sceneTheme);
+  }, [sceneTheme]);
 
   useEffect(() => {
     engineRef.current?.applyWireframe(wireframe);
@@ -1118,28 +1206,35 @@ export function Viewport3D({
     [frame, activeClip.keyframes, onFrameChange],
   );
 
-  // Live contact metrics for current frame (h5 vs baseline)
+  // Live contact metrics for current frame (i4 vs h5 vs baseline)
+  const activeContactReport =
+    candidateId === 'exp_i4'
+      ? (labData.contactI4 ?? labData.contactH5)
+      : candidateId === 'exp_h5'
+        ? labData.contactH5
+        : labData.contactBaseline;
+
   const frameContact =
-    datasetMode === 'v6'
-      ? getFrameContact(
-          candidateId === 'exp_h5' ? labData.contactH5 : labData.contactBaseline,
-          clipId,
-          frame,
-        )
-      : null;
+    datasetMode === 'v6' ? getFrameContact(activeContactReport, clipId, frame) : null;
+
+  const isLightMat = sceneTheme === 'lightMat';
+  const offsetsBakedInCandidate = candidateId === 'exp_i4';
 
   const focusRing =
     'focus-visible:outline-2 focus-visible:outline-[#3b82f6] focus-visible:outline-offset-2';
 
   return (
     <div
-      className="relative flex-1 w-full overflow-hidden bg-[#0e1116]"
+      className={`relative flex-1 w-full overflow-hidden ${
+        isLightMat ? 'bg-[#cfd6df]' : 'bg-[#0e1116]'
+      }`}
       data-testid="viewport-container"
       data-loaded-model={loadState === 'ready' ? activeAssetUrl : 'loading'}
       data-frame={frame}
       data-playing={isPlaying ? 'true' : 'false'}
       data-look-mode={lookMode}
-      data-preview-offsets={previewOffsets ? 'true' : 'false'}
+      data-scene-theme={sceneTheme}
+      data-preview-offsets={previewOffsets && !offsetsBakedInCandidate ? 'true' : 'false'}
       data-heatmap={showHeatmap ? 'true' : 'false'}
     >
       {/* Dedicated empty mount node for Three.js WebGL canvas */}
@@ -1152,10 +1247,18 @@ export function Viewport3D({
 
       {/* Minimal Top-Left Unboxed Spec Readout */}
       <div className="pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-5 z-10 max-w-[min(660px,92vw)] space-y-1">
-        <div className="text-xs sm:text-sm font-semibold tracking-tight text-[#f3f5f8]">
+        <div
+          className={`text-xs sm:text-sm font-semibold tracking-tight ${
+            isLightMat ? 'text-[#0f172a]' : 'text-[#f3f5f8]'
+          }`}
+        >
           {activeAssetLabel}
         </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-[#9ba5b4] font-mono tabular-nums">
+        <div
+          className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-mono tabular-nums ${
+            isLightMat ? 'text-[#334155]' : 'text-[#9ba5b4]'
+          }`}
+        >
           <span>{modelStats.triangles.toLocaleString()} tris</span>
           <span aria-hidden="true">·</span>
           <span>{modelStats.bones} bones</span>
@@ -1172,14 +1275,18 @@ export function Viewport3D({
           )}
         </div>
         {frameContact && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-mono tabular-nums text-[#cbd5e1]">
-            <span className="text-[#60a5fa]">
+          <div
+            className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-mono tabular-nums ${
+              isLightMat ? 'text-[#1e293b]' : 'text-[#cbd5e1]'
+            }`}
+          >
+            <span className={isLightMat ? 'text-[#1d4ed8]' : 'text-[#60a5fa]'}>
               P1→P2 {frameContact.P1_in_P2.verts}v ({frameContact.P1_in_P2.max_mm.toFixed(1)} mm)
             </span>
             <span aria-hidden="true" className="text-[#64748b]">
               ·
             </span>
-            <span className="text-[#fb7185]">
+            <span className={isLightMat ? 'text-[#be123c]' : 'text-[#fb7185]'}>
               P2→P1 {frameContact.P2_in_P1.verts}v ({frameContact.P2_in_P1.max_mm.toFixed(1)} mm)
             </span>
             <span aria-hidden="true" className="text-[#64748b]">
@@ -1190,12 +1297,14 @@ export function Viewport3D({
         )}
 
         {/* Active Inspection Mode Callouts (Unvalidated Preview / Heatmap Scale) */}
-        {datasetMode === 'v6' && previewOffsets && (
+        {datasetMode === 'v6' && previewOffsets && !offsetsBakedInCandidate && (
           <div
             data-testid="unvalidated-preview-banner"
-            className="text-[11px] sm:text-xs font-mono text-[#fbbf24]"
+            className={`text-[11px] sm:text-xs font-mono ${
+              isLightMat ? 'text-[#92400e]' : 'text-[#fbbf24]'
+            }`}
           >
-            Unvalidated preview · v6/exp_i/offsets.json
+            Previewing {overlayData?.offsetsSource ?? 'v6/exp_i/offsets_i4.json'} on {candidateId}
             {mappingReport && (
               <>
                 {' '}
@@ -1210,10 +1319,12 @@ export function Viewport3D({
         {datasetMode === 'v6' && showHeatmap && (
           <div
             data-testid="heatmap-legend"
-            className="flex items-center gap-2 text-[11px] sm:text-xs font-mono text-[#e2e8f0]"
+            className={`flex items-center gap-2 text-[11px] sm:text-xs font-mono ${
+              isLightMat ? 'text-[#0f172a]' : 'text-[#e2e8f0]'
+            }`}
           >
             <span>pen_max_mm:</span>
-            <span className="text-[#cbd5e1]">0</span>
+            <span className={isLightMat ? 'text-[#334155]' : 'text-[#cbd5e1]'}>0</span>
             <span
               aria-hidden="true"
               className="inline-block h-2 w-24 rounded-sm"
@@ -1222,7 +1333,7 @@ export function Viewport3D({
                   'linear-gradient(90deg, #808c9e 0%, #f5e073 15%, #f97316 55%, #ef232a 100%)',
               }}
             />
-            <span className="text-[#f87171]">≥22 mm</span>
+            <span className={isLightMat ? 'text-[#b91c1c]' : 'text-[#f87171]'}>≥22 mm</span>
           </div>
         )}
       </div>
@@ -1249,10 +1360,10 @@ export function Viewport3D({
             </p>
             <button
               type="button"
-              onClick={() => onCandidateChange('exp_h5')}
+              onClick={() => onCandidateChange('exp_i4')}
               className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-[#3b82f6] px-4 text-xs font-medium text-white hover:bg-[#2563eb] transition-colors ${focusRing}`}
             >
-              Load V6 exp_h5
+              Load V6 exp_i4
             </button>
           </div>
         </div>
@@ -1332,11 +1443,22 @@ export function Viewport3D({
                     onChange={(e) => onCandidateChange(e.target.value as CandidateId)}
                     className={`min-h-[44px] rounded-lg border border-white/12 bg-[#0d1117] px-3 text-xs font-medium text-[#f3f5f8] focus:border-[#3b82f6] ${focusRing}`}
                   >
-                    <option value="exp_h5">exp_h5 (Best Verified)</option>
+                    <option value="exp_i4">exp_i4 (18/18 Verified)</option>
+                    <option value="exp_h5">exp_h5 (Contact Morphs)</option>
                     <option value="exp_g2">exp_g2 (Seam &amp; Kit)</option>
                     <option value="exp_g">exp_g (Anchor Lock)</option>
                     <option value="exp_f">exp_f (Rejected Seam)</option>
                   </select>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onCandidateChange(candidateId === 'exp_i4' ? 'exp_h5' : 'exp_i4')
+                    }
+                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-white/12 bg-[#0d1117] px-3 text-xs font-medium text-[#cbd5e1] hover:border-white/25 hover:text-white transition-colors whitespace-nowrap shrink-0 ${focusRing}`}
+                  >
+                    {candidateId === 'exp_i4' ? 'Compare h5' : 'Switch to i4'}
+                  </button>
 
                   <label className="sr-only" htmlFor="clip-select">
                     GrappleMap Clip
@@ -1446,25 +1568,57 @@ export function Viewport3D({
                     </button>
                   </div>
 
-                  {/* Preview offsets.json (unvalidated preview) */}
+                  {/* Studio / Light Mat lighting toggle */}
+                  <div
+                    className="inline-flex items-center rounded-lg bg-[#0d1117] p-0.5 border border-white/8"
+                    role="group"
+                    aria-label="Lighting environment"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSceneTheme('studio')}
+                      aria-pressed={sceneTheme === 'studio'}
+                      className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${focusRing} ${
+                        sceneTheme === 'studio'
+                          ? 'bg-[#263040] text-white'
+                          : 'text-[#9ba5b4] hover:text-white'
+                      }`}
+                    >
+                      Studio
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSceneTheme('lightMat')}
+                      aria-pressed={sceneTheme === 'lightMat'}
+                      className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${focusRing} ${
+                        sceneTheme === 'lightMat'
+                          ? 'bg-[#263040] text-white'
+                          : 'text-[#9ba5b4] hover:text-white'
+                      }`}
+                    >
+                      Light Mat
+                    </button>
+                  </div>
+
+                  {/* Preview offsets_i4.json on older candidates (already baked in exp_i4) */}
                   <button
                     type="button"
                     onClick={() => setPreviewOffsets((prev) => !prev)}
-                    aria-pressed={previewOffsets}
-                    disabled={!overlayData?.offsetsAvailable}
+                    aria-pressed={previewOffsets && !offsetsBakedInCandidate}
+                    disabled={!overlayData?.offsetsAvailable || offsetsBakedInCandidate}
+                    title={
+                      offsetsBakedInCandidate
+                        ? 'exp_i4 GLB already includes offsets_i4.json'
+                        : 'Preview offsets_i4.json on this candidate'
+                    }
                     className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 ${focusRing} ${
-                      previewOffsets
+                      previewOffsets && !offsetsBakedInCandidate
                         ? 'border-[#f59e0b] bg-[#f59e0b]/15 text-[#fcd34d]'
                         : 'border-white/10 bg-[#0d1117] text-[#9ba5b4] hover:text-white'
                     }`}
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Preview offsets</span>
-                    {previewOffsets && (
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#fbbf24]">
-                        (unvalidated preview)
-                      </span>
-                    )}
+                    <span>{offsetsBakedInCandidate ? 'i4 baked' : 'Preview i4 offsets'}</span>
                   </button>
 
                   {/* Penetration heatmap toggle */}

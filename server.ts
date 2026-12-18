@@ -124,10 +124,19 @@ function buildLabData(): LabDataResponse {
   if (cachedLabData) return cachedLabData;
 
   const candidates: Record<CandidateId, CandidateAssetBundle> = {
+    exp_i4: buildCandidateBundle(
+      'exp_i4',
+      'V6 exp_i4 (18/18 Verified)',
+      '18/18 quality gate PASS & 480 Hz audit PASS: limb/torso rest-space taper cuts cross-penetration to 72.8 verts/frame (54.1 mm max) and P2 self-pairs to 512.',
+      'v6/exp_i4/glb',
+      'v6/exp_i4/i4v3-gate.json',
+      'v6/exp_i4/glb/runtime-native-480hz-volume-audit.json',
+      'v6/exp_i4/glb/threejs_validation_report.json',
+    ),
     exp_h5: buildCandidateBundle(
       'exp_h5',
-      'V6 exp_h5 (Best Verified)',
-      '14 sparse contact shape keys per athlete, 0 edge violations across 1,059 480 Hz frames, -10% penetrating vertices.',
+      'V6 exp_h5 (Contact Morphs)',
+      '14 sparse contact shape keys per athlete, 0 edge violations across 1,059 480 Hz frames, -10% penetrating vertices vs exp_g2.',
       'v6/exp_h/glb',
       'v6/exp_h/h5-gate.json',
       'v6/exp_h/glb/runtime-native-480hz-volume-audit.json',
@@ -224,6 +233,14 @@ function buildLabData(): LabDataResponse {
 
   const renderSheets: RenderSheetEntry[] = [
     {
+      id: 'v6_h5_vs_i4',
+      title: 'V6 exp_h5 vs exp_i4 Anatomy & Contact Pass',
+      subtitle: 'Top row: exp_h5 contact morphs · Bottom row: exp_i4 (18/18 gate PASS, 72.8 verts/frame, 54.1 mm max depth)',
+      category: 'V6 Comparison',
+      url: '/repo-assets/renders/v6_h5_vs_i4_sheet.png',
+      bytes: fileSizeSafe('renders/v6_h5_vs_i4_sheet.png'),
+    },
+    {
       id: 'v6_g2_vs_h5',
       title: 'V6 exp_g2 vs exp_h5 Contact Pass',
       subtitle: 'Top row: exp_g2 baseline · Bottom row: exp_h5 with 14 sparse contact shape keys per athlete',
@@ -278,6 +295,7 @@ function buildLabData(): LabDataResponse {
     male1591,
     contactBaseline: readJsonSafe<ContactReportRaw>('v6/exp_h/contact-baseline.json'),
     contactH5: readJsonSafe<ContactReportRaw>('v6/exp_h/contact-h5.json'),
+    contactI4: readJsonSafe<ContactReportRaw>('v6/exp_i4/contact-i4.json'),
     vertexSummaries: {
       P1: p1Raw ? summarizeVertexRecords('P1', p1Raw, 8) : null,
       P2: p2Raw ? summarizeVertexRecords('P2', p2Raw, 8) : null,
@@ -329,10 +347,19 @@ function buildAthleteOverlayData(): AthleteOverlayPayload {
   if (cachedOverlayData) return cachedOverlayData;
   const p1Raw = readJsonSafe<RawVertexRecord[]>('playground-pack/P1_vertices.json') ?? [];
   const p2Raw = readJsonSafe<RawVertexRecord[]>('playground-pack/P2_vertices.json') ?? [];
-  const offsetsRaw = readJsonSafe<{
+  const preferredOffsetsRel = 'v6/exp_i/offsets_i4.json';
+  const fallbackOffsetsRel = 'v6/exp_i/offsets.json';
+  const offsetsI4 = readJsonSafe<{
     P1?: Record<string, [number, number, number]>;
     P2?: Record<string, [number, number, number]>;
-  }>('v6/exp_i/offsets.json');
+  }>(preferredOffsetsRel);
+  const offsetsRaw =
+    offsetsI4 ??
+    readJsonSafe<{
+      P1?: Record<string, [number, number, number]>;
+      P2?: Record<string, [number, number, number]>;
+    }>(fallbackOffsetsRel);
+  const offsetsSource = offsetsI4 ? preferredOffsetsRel : fallbackOffsetsRel;
 
   cachedOverlayData = {
     P1: {
@@ -346,7 +373,7 @@ function buildAthleteOverlayData(): AthleteOverlayPayload {
       offsetsMm: offsetsRaw?.P2 ?? {},
     },
     offsetsAvailable: Boolean(offsetsRaw && (offsetsRaw.P1 || offsetsRaw.P2)),
-    offsetsSource: 'v6/exp_i/offsets.json',
+    offsetsSource,
   };
   return cachedOverlayData;
 }
