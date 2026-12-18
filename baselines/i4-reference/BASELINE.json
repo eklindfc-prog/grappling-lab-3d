@@ -1,0 +1,11 @@
+{
+  "approved": "2026-12-18 by owner in chat (\"Ja\" to: i4 base mesh becomes new gate reference)",
+  "reference_blend": "baselines/i4-reference/i4-reference.blend (local only, read-only, not in git)",
+  "reference_sha256": "4faaeef20a56f2fb673261d3bc8de9eb13c417a821450319c8ee730a148ce507",
+  "source_candidate": "v6/exp_i4/i4.blend = v6/exp_h/h5.blend + v6/exp_i/offsets_i4.json",
+  "source_candidate_sha256": "4faaeef20a56f2fb673261d3bc8de9eb13c417a821450319c8ee730a148ce507",
+  "offsets_i4_sha256": "afb2b6984618aef6c4c0f3f8f28030825ea729185d24c6c3d7082b13fb8c47ad",
+  "previous_reference": "stage4-skinned-review\\skinned-refined-labeled-exp\\skinned-refined.blend",
+  "previous_reference_sha256": "e186d8b8f148616e1a322653f61b80c91f96dfecbf4e89cd6f57e56539ad27a7",
+  "unchanged": "All thresholds unchanged. Baseline intersection report (self 505/522, cross 659) and source frames unchanged; only the exact-geometry comparison target moves to i4."
+}
