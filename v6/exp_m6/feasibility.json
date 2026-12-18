@@ -1,0 +1,486 @@
+{
+  "source_sha256": "fa2f41d31b4aca3ba43ee4e6bf35ac75a965317ff69162d90e406fcaec71db60",
+  "units": "mm",
+  "clips": {
+    "SK_L4607_P1_Mesh": {
+      "anchors": 200,
+      "single_max": 21.80002107906965,
+      "combined_max": 21.80003026419598,
+      "over": [
+        {
+          "frame": 5,
+          "vertex": 855,
+          "combined": 21.80002118273083,
+          "rounding_cell_min": 21.79996063293455
+        },
+        {
+          "frame": 6,
+          "vertex": 855,
+          "combined": 21.80003026419598,
+          "rounding_cell_min": 21.79996336716318
+        },
+        {
+          "frame": 19,
+          "vertex": 30,
+          "combined": 21.800005456901808,
+          "rounding_cell_min": 21.79999325577131
+        },
+        {
+          "frame": 19,
+          "vertex": 42,
+          "combined": 21.80001732797439,
+          "rounding_cell_min": 21.799994296905602
+        },
+        {
+          "frame": 19,
+          "vertex": 131,
+          "combined": 21.800012989451503,
+          "rounding_cell_min": 21.799992171269214
+        },
+        {
+          "frame": 19,
+          "vertex": 132,
+          "combined": 21.800018047922325,
+          "rounding_cell_min": 21.799996602447724
+        },
+        {
+          "frame": 19,
+          "vertex": 168,
+          "combined": 21.800007461032337,
+          "rounding_cell_min": 21.799957707178425
+        },
+        {
+          "frame": 19,
+          "vertex": 190,
+          "combined": 21.800002304871697,
+          "rounding_cell_min": 21.799990799516753
+        },
+        {
+          "frame": 19,
+          "vertex": 199,
+          "combined": 21.80002107906965,
+          "rounding_cell_min": 21.79998937068092
+        },
+        {
+          "frame": 19,
+          "vertex": 653,
+          "combined": 21.800015846342152,
+          "rounding_cell_min": 21.799994688580107
+        },
+        {
+          "frame": 19,
+          "vertex": 654,
+          "combined": 21.80000344419028,
+          "rounding_cell_min": 21.799990324242646
+        },
+        {
+          "frame": 19,
+          "vertex": 658,
+          "combined": 21.800004813506074,
+          "rounding_cell_min": 21.799993611031002
+        },
+        {
+          "frame": 19,
+          "vertex": 856,
+          "combined": 21.80000310139256,
+          "rounding_cell_min": 21.79996310081066
+        }
+      ]
+    },
+    "SK_L4607_P2_Mesh": {
+      "anchors": 200,
+      "single_max": 21.800030289745614,
+      "combined_max": 21.800030289745614,
+      "over": [
+        {
+          "frame": 19,
+          "vertex": 131,
+          "combined": 21.8000025080927,
+          "rounding_cell_min": 21.799992582496618
+        },
+        {
+          "frame": 19,
+          "vertex": 191,
+          "combined": 21.80000204746204,
+          "rounding_cell_min": 21.79996907615301
+        },
+        {
+          "frame": 19,
+          "vertex": 192,
+          "combined": 21.800015186217017,
+          "rounding_cell_min": 21.79998217280091
+        },
+        {
+          "frame": 19,
+          "vertex": 658,
+          "combined": 21.800009998289443,
+          "rounding_cell_min": 21.799982600827082
+        },
+        {
+          "frame": 19,
+          "vertex": 661,
+          "combined": 21.800011599223566,
+          "rounding_cell_min": 21.79998410508846
+        },
+        {
+          "frame": 19,
+          "vertex": 662,
+          "combined": 21.800010607158313,
+          "rounding_cell_min": 21.79999134262217
+        },
+        {
+          "frame": 19,
+          "vertex": 857,
+          "combined": 21.800020450021005,
+          "rounding_cell_min": 21.799986225729576
+        },
+        {
+          "frame": 19,
+          "vertex": 858,
+          "combined": 21.80002603984641,
+          "rounding_cell_min": 21.799982013165497
+        },
+        {
+          "frame": 19,
+          "vertex": 860,
+          "combined": 21.800006132450694,
+          "rounding_cell_min": 21.799962291649578
+        },
+        {
+          "frame": 19,
+          "vertex": 861,
+          "combined": 21.800030289745614,
+          "rounding_cell_min": 21.799983912429273
+        }
+      ]
+    },
+    "SK_L4626_P1_Mesh": {
+      "anchors": 200,
+      "single_max": 21.80002107906965,
+      "combined_max": 21.80002107906965,
+      "over": [
+        {
+          "frame": 1,
+          "vertex": 30,
+          "combined": 21.800005456901808,
+          "rounding_cell_min": 21.79999325577131
+        },
+        {
+          "frame": 1,
+          "vertex": 42,
+          "combined": 21.80001732797439,
+          "rounding_cell_min": 21.799994296905602
+        },
+        {
+          "frame": 1,
+          "vertex": 131,
+          "combined": 21.800012989451503,
+          "rounding_cell_min": 21.799992171269214
+        },
+        {
+          "frame": 1,
+          "vertex": 132,
+          "combined": 21.800018047922325,
+          "rounding_cell_min": 21.799996602447724
+        },
+        {
+          "frame": 1,
+          "vertex": 168,
+          "combined": 21.800007461032337,
+          "rounding_cell_min": 21.799957707178425
+        },
+        {
+          "frame": 1,
+          "vertex": 190,
+          "combined": 21.800002304871697,
+          "rounding_cell_min": 21.799990799516753
+        },
+        {
+          "frame": 1,
+          "vertex": 199,
+          "combined": 21.80002107906965,
+          "rounding_cell_min": 21.79998937068092
+        },
+        {
+          "frame": 1,
+          "vertex": 653,
+          "combined": 21.800015846342152,
+          "rounding_cell_min": 21.799994688580107
+        },
+        {
+          "frame": 1,
+          "vertex": 654,
+          "combined": 21.80000344419028,
+          "rounding_cell_min": 21.799990324242646
+        },
+        {
+          "frame": 1,
+          "vertex": 658,
+          "combined": 21.800004813506074,
+          "rounding_cell_min": 21.799993611031002
+        },
+        {
+          "frame": 1,
+          "vertex": 856,
+          "combined": 21.80000310139256,
+          "rounding_cell_min": 21.79996310081066
+        },
+        {
+          "frame": 37,
+          "vertex": 857,
+          "combined": 21.8000042438152,
+          "rounding_cell_min": 21.799999872159912
+        }
+      ]
+    },
+    "SK_L4626_P2_Mesh": {
+      "anchors": 200,
+      "single_max": 21.800030289745614,
+      "combined_max": 21.80005945514248,
+      "over": [
+        {
+          "frame": 1,
+          "vertex": 131,
+          "combined": 21.8000025080927,
+          "rounding_cell_min": 21.799992582496618
+        },
+        {
+          "frame": 1,
+          "vertex": 191,
+          "combined": 21.80000204746204,
+          "rounding_cell_min": 21.79996907615301
+        },
+        {
+          "frame": 1,
+          "vertex": 192,
+          "combined": 21.800015186217017,
+          "rounding_cell_min": 21.79998217280091
+        },
+        {
+          "frame": 1,
+          "vertex": 658,
+          "combined": 21.800009998289443,
+          "rounding_cell_min": 21.799982600827082
+        },
+        {
+          "frame": 1,
+          "vertex": 661,
+          "combined": 21.800011599223566,
+          "rounding_cell_min": 21.79998410508846
+        },
+        {
+          "frame": 1,
+          "vertex": 662,
+          "combined": 21.800010607158313,
+          "rounding_cell_min": 21.79999134262217
+        },
+        {
+          "frame": 1,
+          "vertex": 857,
+          "combined": 21.800020450021005,
+          "rounding_cell_min": 21.799986225729576
+        },
+        {
+          "frame": 1,
+          "vertex": 858,
+          "combined": 21.80002603984641,
+          "rounding_cell_min": 21.799982013165497
+        },
+        {
+          "frame": 1,
+          "vertex": 860,
+          "combined": 21.800006132450694,
+          "rounding_cell_min": 21.799962291649578
+        },
+        {
+          "frame": 1,
+          "vertex": 861,
+          "combined": 21.800030289745614,
+          "rounding_cell_min": 21.799983912429273
+        },
+        {
+          "frame": 19,
+          "vertex": 654,
+          "combined": 21.80004776350495,
+          "rounding_cell_min": 21.79998484946154
+        },
+        {
+          "frame": 21,
+          "vertex": 656,
+          "combined": 21.80000655054127,
+          "rounding_cell_min": 21.800002036628094
+        },
+        {
+          "frame": 22,
+          "vertex": 656,
+          "combined": 21.800009919621544,
+          "rounding_cell_min": 21.80000193885081
+        },
+        {
+          "frame": 25,
+          "vertex": 131,
+          "combined": 21.80005945514248,
+          "rounding_cell_min": 21.80004131165186
+        },
+        {
+          "frame": 31,
+          "vertex": 132,
+          "combined": 21.8000410163834,
+          "rounding_cell_min": 21.800019477213183
+        },
+        {
+          "frame": 37,
+          "vertex": 190,
+          "combined": 21.800001124469475,
+          "rounding_cell_min": 21.79999749905133
+        }
+      ]
+    },
+    "SK_L4679_P1_Mesh": {
+      "anchors": 200,
+      "single_max": 21.80002107906965,
+      "combined_max": 21.80002107906965,
+      "over": [
+        {
+          "frame": 1,
+          "vertex": 30,
+          "combined": 21.800005456901808,
+          "rounding_cell_min": 21.79999325577131
+        },
+        {
+          "frame": 1,
+          "vertex": 42,
+          "combined": 21.80001732797439,
+          "rounding_cell_min": 21.799994296905602
+        },
+        {
+          "frame": 1,
+          "vertex": 131,
+          "combined": 21.800012989451503,
+          "rounding_cell_min": 21.799992171269214
+        },
+        {
+          "frame": 1,
+          "vertex": 132,
+          "combined": 21.800018047922325,
+          "rounding_cell_min": 21.799996602447724
+        },
+        {
+          "frame": 1,
+          "vertex": 168,
+          "combined": 21.800007461032337,
+          "rounding_cell_min": 21.799957707178425
+        },
+        {
+          "frame": 1,
+          "vertex": 190,
+          "combined": 21.800002304871697,
+          "rounding_cell_min": 21.799990799516753
+        },
+        {
+          "frame": 1,
+          "vertex": 199,
+          "combined": 21.80002107906965,
+          "rounding_cell_min": 21.79998937068092
+        },
+        {
+          "frame": 1,
+          "vertex": 653,
+          "combined": 21.800015846342152,
+          "rounding_cell_min": 21.799994688580107
+        },
+        {
+          "frame": 1,
+          "vertex": 654,
+          "combined": 21.80000344419028,
+          "rounding_cell_min": 21.799990324242646
+        },
+        {
+          "frame": 1,
+          "vertex": 658,
+          "combined": 21.800004813506074,
+          "rounding_cell_min": 21.799993611031002
+        },
+        {
+          "frame": 1,
+          "vertex": 856,
+          "combined": 21.80000310139256,
+          "rounding_cell_min": 21.79996310081066
+        }
+      ]
+    },
+    "SK_L4679_P2_Mesh": {
+      "anchors": 200,
+      "single_max": 21.800030289745614,
+      "combined_max": 21.800030289745614,
+      "over": [
+        {
+          "frame": 1,
+          "vertex": 131,
+          "combined": 21.8000025080927,
+          "rounding_cell_min": 21.799992582496618
+        },
+        {
+          "frame": 1,
+          "vertex": 191,
+          "combined": 21.80000204746204,
+          "rounding_cell_min": 21.79996907615301
+        },
+        {
+          "frame": 1,
+          "vertex": 192,
+          "combined": 21.800015186217017,
+          "rounding_cell_min": 21.79998217280091
+        },
+        {
+          "frame": 1,
+          "vertex": 658,
+          "combined": 21.800009998289443,
+          "rounding_cell_min": 21.799982600827082
+        },
+        {
+          "frame": 1,
+          "vertex": 661,
+          "combined": 21.800011599223566,
+          "rounding_cell_min": 21.79998410508846
+        },
+        {
+          "frame": 1,
+          "vertex": 662,
+          "combined": 21.800010607158313,
+          "rounding_cell_min": 21.79999134262217
+        },
+        {
+          "frame": 1,
+          "vertex": 857,
+          "combined": 21.800020450021005,
+          "rounding_cell_min": 21.799986225729576
+        },
+        {
+          "frame": 1,
+          "vertex": 858,
+          "combined": 21.80002603984641,
+          "rounding_cell_min": 21.799982013165497
+        },
+        {
+          "frame": 1,
+          "vertex": 860,
+          "combined": 21.800006132450694,
+          "rounding_cell_min": 21.799962291649578
+        },
+        {
+          "frame": 1,
+          "vertex": 861,
+          "combined": 21.800030289745614,
+          "rounding_cell_min": 21.799983912429273
+        },
+        {
+          "frame": 13,
+          "vertex": 140,
+          "combined": 21.800001770928162,
+          "rounding_cell_min": 21.79998452807911
+        }
+      ]
+    }
+  }
+}

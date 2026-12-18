@@ -1,0 +1,70 @@
+{
+  "source_sha256": "fa2f41d31b4aca3ba43ee4e6bf35ac75a965317ff69162d90e406fcaec71db60",
+  "tag": "m8",
+  "diagnostic_only": true,
+  "contact_input": {
+    "frames": 69,
+    "mean_penetrating_verts": 60.6,
+    "max_depth_mm": 44.18,
+    "mean_depth_mm": 7.07,
+    "max_tri_pairs": 447,
+    "sum_tri_pairs": 19021
+  },
+  "samples": {
+    "SK_L4607_P1_Mesh": {
+      "old_mm": 0.00018907454796135426,
+      "anchor_all_mm": 0.0,
+      "single_mm": 21.800055611886314,
+      "combined_mm": 21.800055611886314,
+      "branch_mm": 0.0,
+      "weights_max": 4
+    },
+    "SK_L4607_P2_Mesh": {
+      "old_mm": 0.0002457562368363142,
+      "anchor_all_mm": 0.0,
+      "single_mm": 21.80003975164561,
+      "combined_mm": 21.80023609521431,
+      "branch_mm": 0.0,
+      "weights_max": 4
+    },
+    "SK_L4626_P1_Mesh": {
+      "old_mm": 0.0,
+      "anchor_all_mm": 0.0,
+      "single_mm": 21.800055611886314,
+      "combined_mm": 21.80007634824751,
+      "branch_mm": 0.0,
+      "weights_max": 4
+    },
+    "SK_L4626_P2_Mesh": {
+      "old_mm": 0.0,
+      "anchor_all_mm": 0.0,
+      "single_mm": 21.80003975164561,
+      "combined_mm": 21.80005945514248,
+      "branch_mm": 0.0,
+      "weights_max": 4
+    },
+    "SK_L4679_P1_Mesh": {
+      "old_mm": 0.0,
+      "anchor_all_mm": 0.0,
+      "single_mm": 21.800055611886314,
+      "combined_mm": 21.800919334291695,
+      "branch_mm": 0.0,
+      "weights_max": 4
+    },
+    "SK_L4679_P2_Mesh": {
+      "old_mm": 0.0,
+      "anchor_all_mm": 0.0,
+      "single_mm": 21.80003975164561,
+      "combined_mm": 21.80003975164561,
+      "branch_mm": 0.0,
+      "weights_max": 4
+    }
+  },
+  "checks": {
+    "anchors": true,
+    "positions": true,
+    "branch": true,
+    "influences": true,
+    "morph": false
+  }
+}

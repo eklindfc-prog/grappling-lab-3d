@@ -1,0 +1,250 @@
+{
+  "j10": {
+    "mobile": {
+      "4607": {
+        "frame": 3,
+        "time": 0.06666666931576198,
+        "nativeTime": 0.06666666931576198,
+        "revision": "187",
+        "url": "/j10-4607.glb",
+        "sha256": "25240c66df8905503057040be6ce972a818441c3597421bc3bcc3264c1825d62"
+      },
+      "4626": {
+        "frame": 19,
+        "time": 0.6000000238418579,
+        "nativeTime": 0.6000000238418579,
+        "revision": "187",
+        "url": "/j10-4626.glb",
+        "sha256": "f75ca4f5d1366fc4263057e714e511e48c28f1ec8463d5c25375da3bfce34d3e"
+      },
+      "4679": {
+        "frame": 13,
+        "time": 0.4000000059604645,
+        "nativeTime": 0,
+        "revision": "187",
+        "url": "/j10-4679.glb",
+        "sha256": "192dacd961f8a95f461da45665eb0efb82675217da330a960d2073011784a8cf"
+      }
+    }
+  },
+  "m6": {
+    "mobile": {
+      "4607": {
+        "frame": 3,
+        "time": 0.06666666931576198,
+        "nativeTime": 0.06666666931576198,
+        "revision": "187",
+        "url": "/m6-4607.glb",
+        "sha256": "8e2a2a853a0a488244063b3e39e78d5630f5fd540e282fa5800a0424b6a99d6a"
+      },
+      "4626": {
+        "frame": 19,
+        "time": 0.6000000238418579,
+        "nativeTime": 0.6000000238418579,
+        "revision": "187",
+        "url": "/m6-4626.glb",
+        "sha256": "2a63576575463f6f1f9135c1f8344ce485947ad5ef004fad9e0ee8559b88a5da"
+      },
+      "4679": {
+        "frame": 13,
+        "time": 0.4000000059604645,
+        "nativeTime": 0,
+        "revision": "187",
+        "url": "/m6-4679.glb",
+        "sha256": "f1e9766f01a55747e98d42204444fe103c8fa99eeec5c8ca2800b0e9f0941e2b"
+      }
+    },
+    "verdict": "REJECTED",
+    "standard_480": "BLOCKED_EDGE_LIST",
+    "supplemental_480": "PASS",
+    "optimized_bytes": 1548732,
+    "folds": [
+      7177,
+      2894
+    ],
+    "contact": {
+      "frames": 69,
+      "mean_penetrating_verts": 60.6,
+      "max_depth_mm": 44.18,
+      "mean_depth_mm": 7.07,
+      "max_tri_pairs": 448,
+      "sum_tri_pairs": 19023
+    },
+    "self_pairs": {
+      "1": 485,
+      "2": 503
+    },
+    "checks": {
+      "anchors": true,
+      "positions": true,
+      "branch": true,
+      "influences": true,
+      "morph": false
+    }
+  },
+  "m7": {
+    "mobile": {
+      "4607": {
+        "frame": 3,
+        "time": 0.06666666931576198,
+        "nativeTime": 0.06666666931576198,
+        "revision": "187",
+        "url": "/m7-4607.glb",
+        "sha256": "3c3ea16e61159c7f8e7bdbceddcdb44912b45df6715430ef878f9c3f11f4d8dc"
+      },
+      "4626": {
+        "frame": 19,
+        "time": 0.6000000238418579,
+        "nativeTime": 0.6000000238418579,
+        "revision": "187",
+        "url": "/m7-4626.glb",
+        "sha256": "e75f8a1112cfb12c28b4e81191e7aaf5bdfb53c88f6078735c37122a8066af69"
+      },
+      "4679": {
+        "frame": 13,
+        "time": 0.4000000059604645,
+        "nativeTime": 0,
+        "revision": "187",
+        "url": "/m7-4679.glb",
+        "sha256": "cf6a2868b4738885c566c4d77d70e3f2aaeccf25c0a7b84732942dfa3e244a30"
+      }
+    },
+    "verdict": "REJECTED",
+    "standard_480": "PASS",
+    "supplemental_480": null,
+    "optimized_bytes": 1520660,
+    "folds": [
+      7063,
+      2730
+    ],
+    "contact": {
+      "frames": 69,
+      "mean_penetrating_verts": 60.5,
+      "max_depth_mm": 44.18,
+      "mean_depth_mm": 7.04,
+      "max_tri_pairs": 449,
+      "sum_tri_pairs": 19005
+    },
+    "self_pairs": {
+      "1": 495,
+      "2": 503
+    },
+    "checks": {
+      "anchors": true,
+      "positions": true,
+      "branch": true,
+      "influences": true,
+      "morph": false
+    }
+  },
+  "m8": {
+    "mobile": {
+      "4607": {
+        "frame": 3,
+        "time": 0.06666666931576198,
+        "nativeTime": 0.06666666931576198,
+        "revision": "187",
+        "url": "/m8-4607.glb",
+        "sha256": "89c3a84a0b8470f27223dbcfa3cf1a797e52482efc5da608e9f636a00a550616"
+      },
+      "4626": {
+        "frame": 19,
+        "time": 0.6000000238418579,
+        "nativeTime": 0.6000000238418579,
+        "revision": "187",
+        "url": "/m8-4626.glb",
+        "sha256": "a18abb99f30d6034ac9ea2707e7bdb07a40fa18a0e55ad8b1737a0d49025bd11"
+      },
+      "4679": {
+        "frame": 13,
+        "time": 0.4000000059604645,
+        "nativeTime": 0,
+        "revision": "187",
+        "url": "/m8-4679.glb",
+        "sha256": "885dbbfad25d9d687e5dd20871dd1d6f61e0fc69511745e105a95952d779a6c9"
+      }
+    },
+    "verdict": "REJECTED",
+    "standard_480": "PASS",
+    "supplemental_480": null,
+    "optimized_bytes": 1580556,
+    "folds": [
+      7094,
+      2798
+    ],
+    "contact": {
+      "frames": 69,
+      "mean_penetrating_verts": 56.3,
+      "max_depth_mm": 44.18,
+      "mean_depth_mm": 6.42,
+      "max_tri_pairs": 443,
+      "sum_tri_pairs": 18529
+    },
+    "self_pairs": {
+      "1": 484,
+      "2": 503
+    },
+    "checks": {
+      "anchors": true,
+      "positions": true,
+      "branch": true,
+      "influences": true,
+      "morph": false
+    }
+  },
+  "m9": {
+    "mobile": {
+      "4607": {
+        "frame": 3,
+        "time": 0.06666666931576198,
+        "nativeTime": 0.06666666931576198,
+        "revision": "187",
+        "url": "/m9-4607.glb",
+        "sha256": "5dfef875a5b4d7b9eadd20bc417801a00d6736e2de0d4ea4cbcaee46e462f688"
+      },
+      "4626": {
+        "frame": 19,
+        "time": 0.6000000238418579,
+        "nativeTime": 0.6000000238418579,
+        "revision": "187",
+        "url": "/m9-4626.glb",
+        "sha256": "bdbd4caa709773078058e7359d0cbdf4c5ac7f5b83c93773d822d1ed92d57f98"
+      },
+      "4679": {
+        "frame": 13,
+        "time": 0.4000000059604645,
+        "nativeTime": 0,
+        "revision": "187",
+        "url": "/m9-4679.glb",
+        "sha256": "ec9fd31f7ee2f4fbbf642a2855a4a1bb098022c067107d07c3a0c576c15995d4"
+      }
+    },
+    "verdict": "REJECTED",
+    "standard_480": "PASS",
+    "supplemental_480": null,
+    "optimized_bytes": 1580964,
+    "folds": [
+      7075,
+      2748
+    ],
+    "contact": {
+      "frames": 69,
+      "mean_penetrating_verts": 56.8,
+      "max_depth_mm": 44.18,
+      "mean_depth_mm": 6.55,
+      "max_tri_pairs": 459,
+      "sum_tri_pairs": 18588
+    },
+    "self_pairs": {
+      "1": 488,
+      "2": 503
+    },
+    "checks": {
+      "anchors": true,
+      "positions": true,
+      "branch": true,
+      "influences": true,
+      "morph": false
+    }
+  }
+}
