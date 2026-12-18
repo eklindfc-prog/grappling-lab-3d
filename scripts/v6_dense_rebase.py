@@ -4,7 +4,7 @@ Targeted dense base-mesh rebase for Grappling Lab 3D athletes (Blender 5.3+).
 
 Blender usage:
     blender -b j10.blend --factory-startup -P scripts/v6_dense_rebase.py -- \
-        --out exp_m1/m1.blend --report exp_m1/report.json
+        --variant m5 --anchor-json v6/exp_j10/anchor-map.json --out m5.blend --report report.json
 
 Standalone geometry / posed-dihedral test (Python 3 + numpy, no Blender):
     python3 scripts/v6_dense_rebase.py --self-test-obj \
@@ -407,7 +407,7 @@ def subdivide_targeted_strips(
                 t = float(k + 1) / float(n_cuts + 1)
                 # Use gentler curvature on foot/hand tight strips
                 tens = 0.0 if category in ("hand_thumb", "hand_fingers", "foot_heel_arch") else 0.35
-                pt = _hermite_sample(pa, pb, p_prev, p_next, t, tension=tens)
+                pt = _hermite_sample(pa, pb, p_prev, p_next, t, tension=tens) if VARIANT == "m2" else pa*(1-t)+pb*t
                 edge_pts_per_cut[k].append(pt)
 
         for k in range(n_cuts):
@@ -502,8 +502,6 @@ def sculpt_anatomical_silhouette(
     adj = build_vertex_adjacency(len(out), faces)
 
     # Proportional stature scale relative to P1 reference (~1.84 m)
-    import re as _re
-    rig = {**rig, **{_re.sub(r'^SK_L\d+_P\d_', '', k): v for k, v in rig.items()}}
     head_top_z = float(rig["head"]["tail"][2])
     scale = max(0.75, min(1.25, head_top_z / 1.84377)) * amplitude_scale
 
@@ -845,7 +843,8 @@ def interpolate_weights_and_smooth(
     surface_map: List[Tuple[Tuple[int, int, int], Tuple[float, float, float]]],
     old_weights: List[Dict[str, float]],
     deform_bones: Set[str],
-    smooth_iters: int = 4,
+    pinned=(),
+    smooth_iters: int = 1,
     smooth_alpha: float = 0.35,
 ) -> List[Dict[str, float]]:
     """Transfers deform-bone weights by nearest-surface barycentric interpolation, then smooths
@@ -890,7 +889,8 @@ def interpolate_weights_and_smooth(
     )
     active_smooth_verts: List[Tuple[int, Set[str]]] = []
     for vi, wdict in enumerate(weights):
-        bones_present = set(wdict.keys())
+        if vi in pinned:
+            continue
         # Smooth if vertex is meaningfully driven by shoulder or neck chain
         matched_bones: Set[str] = set()
         for cg in chain_groups:
@@ -910,6 +910,24 @@ def interpolate_weights_and_smooth(
         if matched_bones:
             active_smooth_verts.append((vi, matched_bones))
 
+    # Shortest surface paths from joint blends, truncated at 90 mm.
+    import heapq
+    distance = np.full(n_new, np.inf)
+    queue = []
+    for i, chain in active_smooth_verts:
+        if sum(weights[i].get(b, 0) > .05 for b in chain) >= 2:
+            distance[i] = 0
+            heapq.heappush(queue, (0, i))
+    while queue:
+        d, i = heapq.heappop(queue)
+        if d > distance[i]:
+            continue
+        for j in adj[i]:
+            nd = d + np.linalg.norm(V_new[i]-V_new[j])
+            if nd < min(.09, distance[j]):
+                distance[j] = nd
+                heapq.heappush(queue, (nd, j))
+    falloff = np.maximum(0, 1-distance/.09)**2
     # Iterative inverse-distance Laplacian smoothing across the shoulder & neck chains
     for _ in range(smooth_iters):
         next_weights = [dict(w) for w in weights]
@@ -943,7 +961,8 @@ def interpolate_weights_and_smooth(
             for b in all_pool_bones:
                 c_val = cur_w.get(b, 0.0)
                 n_val = nbr_acc.get(b, 0.0) / inv_d_sum
-                val = (1.0 - smooth_alpha) * c_val + smooth_alpha * n_val
+                alpha = smooth_alpha * falloff[vi]
+                val = (1.0 - alpha) * c_val + alpha * n_val
                 if val > 1e-6:
                     blended_pool[b] = val
 
@@ -956,7 +975,10 @@ def interpolate_weights_and_smooth(
                 next_weights[vi] = normalize_top4(merged)
         weights = next_weights
 
-    return [normalize_top4(w) for w in weights]
+    for i, original in enumerate(old_weights):
+        if i in pinned or weights[i] == normalize_top4(original):
+            weights[i] = original
+    return weights
 
 
 def interpolate_shape_deltas(
@@ -970,6 +992,7 @@ def interpolate_shape_deltas(
         out[vi] = u * old_deltas[i0] + v * old_deltas[i1] + w * old_deltas[i2]
     norms = np.linalg.norm(out, axis=1)
     over = norms > MORPH_CLAMP_M
+    over[:len(old_deltas)] = False
     if np.any(over):
         out[over] *= (MORPH_CLAMP_M / norms[over])[:, None]
     return out
@@ -1317,8 +1340,14 @@ def rebase_single_rest_mesh(
     old_si = count_rest_self_intersections(V_old, F_old)
     base_face_mats = assign_clean_base_face_materials(F_old)
 
+    plan = LOOP_CUT_PLAN
+    if VARIANT in ("m4","m5"):
+        plan = [r for r in plan if r[-1] in ("head_jaw","hand_thumb","hand_fingers","foot_heel_arch","shoulder_armpit","neck_collar")
+                and not any(word in r[0] for word in ("10_11","socket","trapezius"))]
+    if VARIANT == "m5":
+        plan = [r for r in plan if r[-1] != "neck_collar" and "01_02" not in r[0] or r[-1]=="hand_thumb"]
     V_sub, F_new, face_mats_new, inserted_loops, loop_stats = subdivide_targeted_strips(
-        V_old, F_old, base_face_mats, LOOP_CUT_PLAN
+        V_old, F_old, base_face_mats, plan
     )
 
     # Apply anatomical silhouette sculpting with automatic self-intersection backoff if needed
@@ -1326,9 +1355,13 @@ def rebase_single_rest_mesh(
     V_new = V_sub
     new_si = count_rest_self_intersections(V_sub, F_new)
     for amp in (1.0, 0.75, 0.5, 0.25, 0.0):
-        cand = sculpt_anatomical_silhouette(
+        cand = V_sub.copy() if VARIANT=="m3" or amp==0 else sculpt_anatomical_silhouette(
             V_sub, F_new, inserted_loops, rig, pinned_anchor_verts, amplitude_scale=amp
         )
+        if VARIANT in ("m4","m5"):
+            delta = cand - V_sub
+            cand = V_sub + delta*np.minimum(1,(.0024 if VARIANT=="m5" else .0015)/np.maximum(1e-12,np.linalg.norm(delta,axis=1)))[:,None]
+        cand[:len(V_old)] = V_old
         cand_si = count_rest_self_intersections(cand, F_new)
         if cand_si <= old_si:
             V_new = cand
@@ -1337,8 +1370,10 @@ def rebase_single_rest_mesh(
             break
 
     surface_map = build_surface_mapping(V_new, V_old, F_old)
+    for i in range(len(V_old)):
+        surface_map[i] = ((i,i,i),(1.,0.,0.))
     new_weights = interpolate_weights_and_smooth(
-        V_new, F_new, surface_map, old_weights, deform_bones
+        V_new, F_new, surface_map, old_weights, deform_bones, pinned_anchor_verts, smooth_alpha=SMOOTH
     )
 
     manifold_check = verify_closed_manifold_and_winding(V_new, F_new)
@@ -1385,7 +1420,7 @@ def get_action_fcurves(action: Any, anim_data: Any = None) -> List[Any]:
                     bag = strip.channelbag(slot)
                     if bag is not None:
                         fcurves.extend(list(bag.fcurves))
-                        continue
+                    continue
                 if hasattr(strip, "channelbags"):
                     for bag in strip.channelbags:
                         fcurves.extend(list(bag.fcurves))
@@ -1448,17 +1483,26 @@ def _snapshot_immutables() -> Dict[str, Any]:
     return snap
 
 
+def bone_names(arm):
+    prefix = arm.name.removesuffix("Armature")
+    names = {b.name.removeprefix(prefix): b.name for b in arm.data.bones}
+    if len(names) != len(arm.data.bones) or any(not v.startswith(prefix) for v in names.values()):
+        raise ValueError(arm.name)
+    return names
+
+
 def _extract_rig_dict(arm_obj: Any) -> Tuple[Dict[str, Dict[str, Any]], Set[str]]:
     rig: Dict[str, Dict[str, Any]] = {}
     deform_bones: Set[str] = set()
+    names = {v:k for k,v in bone_names(arm_obj).items()}
     for b in arm_obj.data.bones:
-        rig[b.name] = {
-            "parent": b.parent.name if b.parent else None,
+        rig[names[b.name]] = {
+            "parent": names[b.parent.name] if b.parent else None,
             "head": [float(b.head_local.x), float(b.head_local.y), float(b.head_local.z)],
             "tail": [float(b.tail_local.x), float(b.tail_local.y), float(b.tail_local.z)],
         }
         if b.use_deform:
-            deform_bones.add(b.name)
+            deform_bones.add(names[b.name])
     return rig, deform_bones
 
 
@@ -1475,7 +1519,8 @@ def _extract_blender_mesh_data(
 
     faces = [list(p.vertices) for p in me.polygons]
 
-    vg_idx_to_name = {vg.index: vg.name for vg in mesh_obj.vertex_groups}
+    reverse = {v:k for k,v in bone_names(mesh_obj.find_armature()).items()}
+    vg_idx_to_name = {vg.index: reverse[vg.name] for vg in mesh_obj.vertex_groups}
     old_weights: List[Dict[str, float]] = []
     for v in me.vertices:
         wd: Dict[str, float] = {}
@@ -1490,50 +1535,16 @@ def _extract_blender_mesh_data(
 def _find_anchor_indices_for_mesh(
     mesh_obj: Any, V_old: np.ndarray, anchor_json_path: Optional[str]
 ) -> Set[int]:
-    """Identifies old anchor vertex indices from an explicit vertex attribute / group if present,
-    an optional P1_vertices.json sidecar, or fallback to key joint ring vertices.
-    """
+    """Require the exporter skin correspondences for this athlete across all clips."""
     anchors: Set[int] = set()
-    # 1) Check vertex group named "anchor" or "anchors" if embedded in .blend
-    for vg in mesh_obj.vertex_groups:
-        if vg.name.lower() in ("anchor", "anchors", "skin_anchors"):
-            idx = vg.index
-            for v in mesh_obj.data.vertices:
-                for g in v.groups:
-                    if g.group == idx and g.weight > 0.5:
-                        anchors.add(v.index)
-            if anchors:
-                return anchors
-
-    # 2) Check sidecar JSON if provided
-    if anchor_json_path and os.path.isfile(anchor_json_path):
-        with open(anchor_json_path, "r", encoding="utf-8") as f:
-            vdata = json.load(f)
-        if len(vdata) == len(V_old):
-            for item in vdata:
-                if item.get("anchor"):
-                    anchors.add(int(item["i"]))
-            if anchors:
-                return anchors
-
-    # 3) Fallback: protect anatomical landmark vertices on hips, shoulders, neck, elbows, knees, ankles, hands
-    for idx in (
-        1, 4, 11, 14, 17, 30, 37, 42, 64, 71, 72, 79, 80, 87, 88, 95, 96, 97, 110, 111,
-        131, 132, 139, 140, 159, 160, 167, 168, 189, 190, 191, 192, 199, 200, 201, 202,
-        240, 247, 255, 256, 257, 258, 261, 262, 263, 264,
-        363, 364, 365, 366, 367, 368, 369, 370, 371, 372,
-        413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 429,
-        533, 534, 535, 536, 537, 538, 539, 540, 541, 542,
-        584, 585, 586, 587, 588, 589, 590, 591, 592, 594,
-        653, 654, 656, 657, 658, 659, 661, 662,
-        703, 704, 705, 706, 707, 708, 709, 710, 711, 712,
-        753, 754, 755, 756, 757, 758, 759, 760, 761, 762,
-        853, 855, 856, 857, 858, 860, 861, 862,
-        903, 904, 905, 906, 907, 908, 909, 910, 911, 912,
-        953, 954, 955, 956, 957, 958, 959, 960, 961, 962,
-    ):
-        if idx < len(V_old):
-            anchors.add(idx)
+    with open(anchor_json_path, encoding="utf8") as f:
+        scenes = json.load(f)["scenes"]
+    player = "player_" + mesh_obj.name.split("_")[2][1]
+    for scene in scenes.values():
+        for landmark in scene["players"][player].values():
+            anchors.update(landmark["skin_correspondence"]["vertex_indices"])
+    if len(anchors) != 200 or not all(0 <= i < len(V_old) for i in anchors):
+        raise ValueError("Invalid skin anchor set")
     return anchors
 
 
@@ -1622,13 +1633,14 @@ def _apply_rebase_to_blender_mesh(
     me.update()
 
     # 3) Rebuild deform vertex groups & assign normalized top-4 weights
-    mesh_obj.vertex_groups.clear()
+    names = bone_names(mesh_obj.find_armature())
+    # bmesh rebuilt without deform data. Keep group order for float32 skinning.
     vg_by_name: Dict[str, Any] = {}
     used_bones = sorted({b for wd in weights_new for b in wd.keys()})
     for bname in used_bones:
         if bname not in deform_bones:
             raise RuntimeError(f"Non-deform bone {bname} attempted in weights")
-        vg_by_name[bname] = mesh_obj.vertex_groups.new(name=bname)
+        vg_by_name[bname] = mesh_obj.vertex_groups[names[bname]]
     for vi, wd in enumerate(weights_new):
         for bname, bw in wd.items():
             vg_by_name[bname].add([vi], float(bw), "REPLACE")
@@ -1643,7 +1655,7 @@ def _apply_rebase_to_blender_mesh(
         interp_deltas: Dict[str, np.ndarray] = {}
         for item in cached_keys[1:]:
             d_new = interpolate_shape_deltas(surface_map, item["delta_old"])
-            interp_deltas[item["name"]] = d_new
+            interp_deltas[item["name"]] = d_new * rebase_data["scale"][:,None]
 
         # Enforce combined morph <= 21.8 mm across all frames of this scene
         f_start = int(scene.frame_start)
@@ -1674,6 +1686,7 @@ def _apply_rebase_to_blender_mesh(
             worst_combined_per_vert = np.maximum(worst_combined_per_vert, norms)
 
         over_comb = worst_combined_per_vert > MORPH_CLAMP_M
+        over_comb[:EXPECTED_BASE_VERTS] = False
         if np.any(over_comb):
             scale_factors = np.ones(n_new, dtype=np.float64)
             scale_factors[over_comb] = MORPH_CLAMP_M / worst_combined_per_vert[over_comb]
@@ -1707,9 +1720,9 @@ def _apply_rebase_to_blender_mesh(
 
         for item in cached_keys[1:]:
             kb = mesh_obj.shape_key_add(name=item["name"], from_mix=False)
-            kb.value = item["value"]
             kb.slider_min = item["slider_min"]
             kb.slider_max = item["slider_max"]
+            kb.value = item["value"]
             kb.mute = item["mute"]
             kb.vertex_group = item["vertex_group"]
             co_new = V_new + interp_deltas[item["name"]]
@@ -1766,7 +1779,7 @@ def _evaluate_mesh_world_verts(scene: Any, mesh_obj: Any, frame: int) -> np.ndar
 def run_blender_pipeline(
     out_blend: str, report_path: str, anchor_json: Optional[str] = None
 ) -> int:
-    before_snap = _snapshot_immutables()
+    samples = {"4607":3, "4626":19, "4679":13}
 
     # Locate all target athlete mesh + armature pairs across clip scenes (4607, 4626, 4679)
     scene_targets: Dict[str, Dict[str, Tuple[Any, Any, Any]]] = {}
@@ -1793,9 +1806,17 @@ def run_blender_pipeline(
                 f"Missing required P1/P2 athlete meshes for clip {cid}; found={list(scene_targets.keys())}"
             )
 
-    # Compute canonical rebase ONCE per athlete (P1, P2) so all 3 clip scenes get identical
-    # rest geometry, topology, materials, and weights!
-    canonical_clip = TARGET_CLIPS[0]
+    def sample(sc, obj, arm, frame):
+        with bpy.context.temp_override(scene=sc, view_layer=sc.view_layers[0]):
+            pts = _evaluate_mesh_world_verts(sc, obj, frame)
+            me = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+            me.calc_loop_triangles()
+            return pts, [t.vertices[:] for t in me.loop_triangles], [k.value for k in me.shape_keys.key_blocks[1:]]
+
+    original = {(c,a): sample(*target,samples[c]) for c,players in scene_targets.items()
+                for a,target in players.items()}
+    before_snap = _snapshot_immutables()
+    canonical_clip =    canonical_clip = TARGET_CLIPS[0]
     canonical_rebase: Dict[str, Dict[str, Any]] = {}
     canonical_deform_bones: Dict[str, Set[str]] = {}
 
@@ -1804,12 +1825,31 @@ def run_blender_pipeline(
         rig, deform_bones = _extract_rig_dict(arm_obj)
         V_old, F_old, old_weights = _extract_blender_mesh_data(mesh_obj, deform_bones)
         anchors = _find_anchor_indices_for_mesh(
-            mesh_obj, V_old, anchor_json if athlete_id == "P1" else None
+            mesh_obj, V_old, anchor_json
         )
         canonical_rebase[athlete_id] = rebase_single_rest_mesh(
             V_old, F_old, rig, old_weights, deform_bones, anchors
         )
         canonical_deform_bones[athlete_id] = deform_bones
+
+    # A single per-vertex safety scale across clips keeps the branch identical.
+    for a,data in canonical_rebase.items():
+        peak = np.zeros(len(data["V_new"]))
+        for c in TARGET_CLIPS:
+            sc,obj,_ = scene_targets[c][a]
+            sk = obj.data.shape_keys
+            curves = {fc.data_path:fc for fc in get_action_fcurves(sk.animation_data.action,sk.animation_data)}
+            basis = np.array([v.co[:] for v in sk.key_blocks[0].data])
+            keys = sk.key_blocks[1:]
+            ds = np.array([interpolate_shape_deltas(data["surface_map"],np.array([v.co[:] for v in k.data])-basis) for k in keys])
+            peak = np.maximum(peak,np.linalg.norm(ds,axis=2).max(axis=0))
+            for f in range(1,sc.frame_end+1):
+                vals = [curves[k.path_from_id("value")].evaluate(f) for k in keys]
+                peak = np.maximum(peak,np.linalg.norm(np.einsum("i,ijk->jk",vals,ds),axis=1))
+        pins = list(_find_anchor_indices_for_mesh(obj,basis,anchor_json))
+        data["pinned_over_limit_mm"] = {i:float(peak[i]*1000) for i in sorted(pins) if peak[i]>MAX_MORPH_M+1e-9}
+        data["scale"] = np.minimum(1,MORPH_CLAMP_M/np.maximum(peak,1e-12))
+        data["scale"][pins] = 1
 
     # Apply the canonical rebase identically to all three clip scenes
     per_scene_report: Dict[str, Any] = {}
@@ -1858,26 +1898,23 @@ def run_blender_pipeline(
             rest_diff = float(np.max(np.linalg.norm(ref_rest - rest_i, axis=1)))
             branch_pose_max_diff_m = max(branch_pose_max_diff_m, rest_diff)
 
-            # Compare evaluated pose at frame_start if armature poses match (shared branch frame)
-            ref_sc.frame_set(ref_sc.frame_start)
-            sc_i.frame_set(sc_i.frame_start)
-            arm_same = False  # branch pose checked by gate 07b; bone names differ per clip
-            _unused = (
-                np.allclose(
-                    np.array(ref_arm.pose.bones[b.name].matrix, dtype=np.float64),
-                    np.array(arm_i.pose.bones[b.name].matrix, dtype=np.float64),
-                    atol=1e-6,
-                )
-                for b in ref_arm.pose.bones
-            )
-            if arm_same:
-                p_ref = _evaluate_mesh_world_verts(ref_sc, ref_mesh, ref_sc.frame_start)
-                p_cur = _evaluate_mesh_world_verts(sc_i, mesh_i, sc_i.frame_start)
-                # Only compare if shape keys also match at branch frame
-                diff_b = float(np.max(np.linalg.norm(p_ref - p_cur, axis=1)))
-                branch_pose_max_diff_m = max(branch_pose_max_diff_m, diff_b)
+            left = sample(ref_sc,ref_mesh,ref_arm,ref_sc.frame_end)[0]
+            right = sample(sc_i,mesh_i,arm_i,1)[0]
+            branch_pose_max_diff_m = max(branch_pose_max_diff_m, float(np.linalg.norm(left-right,axis=1).max()))
 
+    errors = {}
+    for (c,a),(old,tris,values) in original.items():
+        new,_,actual = sample(*scene_targets[c][a],samples[c])
+        tree = BVHTree.FromPolygons(old.tolist(),tris,all_triangles=True)
+        drift = np.linalg.norm(new[:len(old)]-old,axis=1)*1000
+        dist = [tree.find_nearest(Vector(v))[3]*1000 for v in new[len(old):]]
+        pins = _find_anchor_indices_for_mesh(scene_targets[c][a][1],old,anchor_json)
+        errors[c+a] = dict(old_mm=float(max(drift)), anchor_mm=float(max(drift[list(pins)])),
+                           new_mm=max(dist), outliers={i:d for i,d in enumerate(dist,len(old)) if d>5},
+                           key_error=max(abs(u-v) for u,v in zip(values,actual,strict=True)))
+    print(errors.keys(),[(v["old_mm"],v["anchor_mm"],v["new_mm"],len(v["outliers"]),v["key_error"]) for v in errors.values()])
     checks = {
+        "pose_transfer": all(e["old_mm"]<=.1 and e["anchor_mm"]==0 and e["new_mm"]<=5 and e["key_error"]==0 for e in errors.values()),
         "closed_manifold_and_winding": all(
             canonical_rebase[a]["manifold_check"]["passed"] for a in ("P1", "P2")
         ),
@@ -1893,7 +1930,7 @@ def run_blender_pipeline(
             for cid in TARGET_CLIPS
             for a in ("P1", "P2")
         ),
-        "branch_pose_max_diff_zero": branch_pose_max_diff_m <= 1e-7,
+        "branch_pose_max_diff_zero": branch_pose_max_diff_m == 0,
         "rest_self_intersections_not_above_old": all(
             canonical_rebase[a]["new_self_intersections"]
             <= canonical_rebase[a]["old_self_intersections"]
@@ -1909,9 +1946,11 @@ def run_blender_pipeline(
         "total_triangles_both_athletes": total_tris_both,
         "mobile_limit": 8000,
         "target_limit": MAX_TOTAL_TRIANGLES_BOTH,
+        "samples": errors,
         "branch_pose_max_diff_m": branch_pose_max_diff_m,
         "athletes": {
             a: {
+                "pinned_over_limit_mm": canonical_rebase[a]["pinned_over_limit_mm"],
                 "loop_stats": canonical_rebase[a]["loop_stats"],
                 "sculpt_amplitude_used": canonical_rebase[a]["sculpt_amplitude_used"],
                 "old_self_intersections": canonical_rebase[a]["old_self_intersections"],
@@ -2078,9 +2117,10 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
     else:
         argv = argv[1:]
     p = argparse.ArgumentParser(description="Grappling Lab 3D targeted dense mesh rebase")
+    p.add_argument("--variant", choices=["m2","m3","m4","m5"], default="m2")
     p.add_argument("--out", help="Output .blend path (Blender mode)")
     p.add_argument("--report", help="Output JSON report path")
-    p.add_argument("--anchor-json", default=None, help="Optional P1_vertices.json for anchor flags")
+    p.add_argument("--anchor-json", default=None, help="Required dual anchor-map.json for Blender")
     p.add_argument("--self-test-obj", action="store_true", help="Standalone numpy test on OBJ/JSON")
     p.add_argument("--rest", help="Rest OBJ path (standalone mode)")
     p.add_argument("--rig", help="Rig JSON path (standalone mode)")
@@ -2092,17 +2132,22 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
 
 
 def main() -> int:
+    global SMOOTH, VARIANT
     args = parse_args(sys.argv)
+    VARIANT = args.variant
+    SMOOTH = {"m2":.00025,"m3":.0001,"m4":.0001,"m5":.0024}[VARIANT]
     if args.self_test_obj:
         return run_standalone_obj_test(args)
     if not HAS_BPY:
         print("Error: bpy not available. Run inside Blender 5.3 or pass --self-test-obj.", file=sys.stderr)
         return 2
-    if not args.out or not args.report:
-        print("Error: --out and --report are required in Blender mode.", file=sys.stderr)
+    if not args.anchor_json or not args.out or not args.report:
+        print("Error: --anchor-json, --out and --report are required in Blender mode.", file=sys.stderr)
         return 2
     return run_blender_pipeline(args.out, args.report, anchor_json=args.anchor_json)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    result = main()
+    if result:
+        raise SystemExit(result)
