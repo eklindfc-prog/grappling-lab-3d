@@ -1,0 +1,262 @@
+{
+  "j10": {
+    "mobile": {
+      "4607": {
+        "frame": 3,
+        "time": 0.06666666931576198,
+        "nativeTime": 0.06666666931576198,
+        "revision": "187",
+        "url": "/j10-4607.glb",
+        "sha256": "25240c66df8905503057040be6ce972a818441c3597421bc3bcc3264c1825d62"
+      },
+      "4626": {
+        "frame": 19,
+        "time": 0.6000000238418579,
+        "nativeTime": 0.6000000238418579,
+        "revision": "187",
+        "url": "/j10-4626.glb",
+        "sha256": "f75ca4f5d1366fc4263057e714e511e48c28f1ec8463d5c25375da3bfce34d3e"
+      },
+      "4679": {
+        "frame": 13,
+        "time": 0.4000000059604645,
+        "nativeTime": 0,
+        "revision": "187",
+        "url": "/j10-4679.glb",
+        "sha256": "192dacd961f8a95f461da45665eb0efb82675217da330a960d2073011784a8cf"
+      }
+    }
+  },
+  "m10": {
+    "mobile": {
+      "4607": {
+        "frame": 3,
+        "time": 0.06666666931576198,
+        "nativeTime": 0.06666666931576198,
+        "revision": "187",
+        "url": "/m10-4607.glb",
+        "sha256": "915ecb2394656a8c2dcc30ef30cd7982ee910f2a0208d2a56f9ebf916a27fe46"
+      },
+      "4626": {
+        "frame": 19,
+        "time": 0.6000000238418579,
+        "nativeTime": 0.6000000238418579,
+        "revision": "187",
+        "url": "/m10-4626.glb",
+        "sha256": "383790bc409a6b0d50987f1152ecb4b4d3b2a70c6d3c24f3b7438cac7fcb19b1"
+      },
+      "4679": {
+        "frame": 13,
+        "time": 0.4000000059604645,
+        "nativeTime": 0,
+        "revision": "187",
+        "url": "/m10-4679.glb",
+        "sha256": "06aaae0aa998f6ca34a3882c63fa1e014422308648fb7c18cc1d88fce089143b"
+      }
+    },
+    "verdict": "REJECTED",
+    "standard_480": "BLOCKED_EDGE_LIST",
+    "supplemental_optimized_480": "NEEDS_CHANGES",
+    "optimized_bytes": 1583372,
+    "folds": [
+      7318,
+      2982
+    ],
+    "raw_gate": 15,
+    "optimized_gate": 15,
+    "contact": {
+      "frames": 69,
+      "mean_penetrating_verts": 65.1,
+      "max_depth_mm": 39.92,
+      "mean_depth_mm": 7.12,
+      "max_tri_pairs": 471,
+      "sum_tri_pairs": 21263
+    },
+    "self_pairs": {
+      "1": 538,
+      "2": 503
+    },
+    "checks": {
+      "surface": false,
+      "anchors": true,
+      "positions": true,
+      "branch": true,
+      "influences": true,
+      "morph": false
+    }
+  },
+  "m11": {
+    "mobile": {
+      "4607": {
+        "frame": 3,
+        "time": 0.06666666931576198,
+        "nativeTime": 0.06666666931576198,
+        "revision": "187",
+        "url": "/m11-4607.glb",
+        "sha256": "346112032df2bbdedec135e3f7ee8b92f12c656334ddfaa30a114105d6fcf4d7"
+      },
+      "4626": {
+        "frame": 19,
+        "time": 0.6000000238418579,
+        "nativeTime": 0.6000000238418579,
+        "revision": "187",
+        "url": "/m11-4626.glb",
+        "sha256": "a53dd96a389138c56ddc567d5ed39bb4c7b9cdea02693e7482fe05ea2b6b784b"
+      },
+      "4679": {
+        "frame": 13,
+        "time": 0.4000000059604645,
+        "nativeTime": 0,
+        "revision": "187",
+        "url": "/m11-4679.glb",
+        "sha256": "e222b601134ad5f37b21b2ae5bbaf3d242da1b71f3352e2fe008ba4afdfa85a4"
+      }
+    },
+    "verdict": "REJECTED",
+    "standard_480": "BLOCKED_EDGE_LIST",
+    "supplemental_optimized_480": "FULLMESH_AUDIT_PASS",
+    "optimized_bytes": 1548912,
+    "folds": [
+      6511,
+      2265
+    ],
+    "raw_gate": 18,
+    "optimized_gate": 18,
+    "contact": {
+      "frames": 69,
+      "mean_penetrating_verts": 60.6,
+      "max_depth_mm": 44.18,
+      "mean_depth_mm": 7.06,
+      "max_tri_pairs": 456,
+      "sum_tri_pairs": 19265
+    },
+    "self_pairs": {
+      "1": 504,
+      "2": 492
+    },
+    "checks": {
+      "surface": true,
+      "anchors": true,
+      "positions": true,
+      "branch": true,
+      "influences": true,
+      "morph": false
+    }
+  },
+  "m12": {
+    "mobile": {
+      "4607": {
+        "frame": 3,
+        "time": 0.06666666931576198,
+        "nativeTime": 0.06666666931576198,
+        "revision": "187",
+        "url": "/m12-4607.glb",
+        "sha256": "36ace6c15782d1dd7677c8afbee5e09b11ba9fac3f9bd7e0b1d07128ceb09bae"
+      },
+      "4626": {
+        "frame": 19,
+        "time": 0.6000000238418579,
+        "nativeTime": 0.6000000238418579,
+        "revision": "187",
+        "url": "/m12-4626.glb",
+        "sha256": "5826aa0eafea1128ee6e2768d5df3e46ee1b291fdf2c3e116e6270a8f15dd42c"
+      },
+      "4679": {
+        "frame": 13,
+        "time": 0.4000000059604645,
+        "nativeTime": 0,
+        "revision": "187",
+        "url": "/m12-4679.glb",
+        "sha256": "2c281129837ee5196678988d0535b732165673c032a95ac9db2e0361a66ff95a"
+      }
+    },
+    "verdict": "REJECTED",
+    "standard_480": "BLOCKED_EDGE_LIST",
+    "supplemental_optimized_480": "FULLMESH_AUDIT_PASS",
+    "optimized_bytes": 1552924,
+    "folds": [
+      5799,
+      2064
+    ],
+    "raw_gate": 18,
+    "optimized_gate": 18,
+    "contact": {
+      "frames": 69,
+      "mean_penetrating_verts": 60.8,
+      "max_depth_mm": 44.18,
+      "mean_depth_mm": 7.05,
+      "max_tri_pairs": 441,
+      "sum_tri_pairs": 19142
+    },
+    "self_pairs": {
+      "1": 491,
+      "2": 494
+    },
+    "checks": {
+      "surface": true,
+      "anchors": true,
+      "positions": true,
+      "branch": true,
+      "influences": true,
+      "morph": false
+    }
+  },
+  "m13": {
+    "mobile": {
+      "4607": {
+        "frame": 3,
+        "time": 0.06666666931576198,
+        "nativeTime": 0.06666666931576198,
+        "revision": "187",
+        "url": "/m13-4607.glb",
+        "sha256": "59b7503cd6c906b5422ee1802f99d2233731d9825ff279f2e3656ab39f5a13d1"
+      },
+      "4626": {
+        "frame": 19,
+        "time": 0.6000000238418579,
+        "nativeTime": 0.6000000238418579,
+        "revision": "187",
+        "url": "/m13-4626.glb",
+        "sha256": "1f70a97f38a0486beafc890623017a9e5dfbb9e59f24ca658bcd89738e919a48"
+      },
+      "4679": {
+        "frame": 13,
+        "time": 0.4000000059604645,
+        "nativeTime": 0,
+        "revision": "187",
+        "url": "/m13-4679.glb",
+        "sha256": "9217c96fdb500397a8d2e77d92b2509316f650702b1a3489d3dd849d6a1d2921"
+      }
+    },
+    "verdict": "REJECTED",
+    "standard_480": "BLOCKED_EDGE_LIST",
+    "supplemental_optimized_480": "FULLMESH_AUDIT_PASS",
+    "optimized_bytes": 1627808,
+    "folds": [
+      5449,
+      1622
+    ],
+    "raw_gate": 14,
+    "optimized_gate": 16,
+    "contact": {
+      "frames": 69,
+      "mean_penetrating_verts": 56.8,
+      "max_depth_mm": 39.92,
+      "mean_depth_mm": 6.41,
+      "max_tri_pairs": 455,
+      "sum_tri_pairs": 19166
+    },
+    "self_pairs": {
+      "1": 511,
+      "2": 526
+    },
+    "checks": {
+      "surface": true,
+      "anchors": true,
+      "positions": true,
+      "branch": true,
+      "influences": true,
+      "morph": false
+    }
+  }
+}

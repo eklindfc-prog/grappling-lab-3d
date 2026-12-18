@@ -1,0 +1,86 @@
+{
+  "verified_utc": "2026-12-18T21:00:42.170Z",
+  "three_revision": "187",
+  "overall_verdict": "PASS",
+  "combined_bytes": 1548912,
+  "combined_mib": 1.4772,
+  "within_2_mib_budget": true,
+  "accuracy": {
+    "srcPts": 644,
+    "maxSrcErr": 8.358044804276243e-8,
+    "boneRms": 0.0008373380403994416,
+    "maxBoneErr": 0.00947726182168454,
+    "bonePairDelta": 0.004139501550907365,
+    "deformedSkinRms": 0.013926011254078129,
+    "deformedSkinMaxErr": 0.04095661096089978,
+    "deformedSkinPairDelta": 0.01625911092601308,
+    "pairCount": 176,
+    "backwardScrubMaxErr": 0,
+    "maxRestVertexMatchErr": 0
+  },
+  "skinning_integrity": {
+    "nonFiniteSkinnedVerts": 0,
+    "weightSumViolations": 0
+  },
+  "branches": {
+    "4607_end_vs_4626_start": {
+      "source_m": 6.587913060479486e-8,
+      "bone_m": 1.1853665148436174e-7,
+      "deformed_skin_m": 1.1794605248033587e-7,
+      "bone_ori_deg": 0.00001091916101459167
+    },
+    "4607_end_vs_4679_start": {
+      "source_m": 6.587913060479486e-8,
+      "bone_m": 1.0000269505677858e-7,
+      "deformed_skin_m": 9.9572609006272e-8,
+      "bone_ori_deg": 0.000015466160667563344
+    }
+  },
+  "clips": {
+    "4607": {
+      "bytes": 505320,
+      "playerCount": 2,
+      "skinnedMeshPrimitives": 6,
+      "bonesPerPlayerSkin": [
+        42,
+        42
+      ],
+      "triangles": 4204,
+      "maxVertsPerPrimitive": 750,
+      "materials": 6,
+      "rawClips": 50,
+      "uniqueTracks": 212,
+      "consolidationDiff": 0
+    },
+    "4626": {
+      "bytes": 578612,
+      "playerCount": 2,
+      "skinnedMeshPrimitives": 6,
+      "bonesPerPlayerSkin": [
+        42,
+        42
+      ],
+      "triangles": 4204,
+      "maxVertsPerPrimitive": 750,
+      "materials": 6,
+      "rawClips": 50,
+      "uniqueTracks": 212,
+      "consolidationDiff": 0
+    },
+    "4679": {
+      "bytes": 464980,
+      "playerCount": 2,
+      "skinnedMeshPrimitives": 6,
+      "bonesPerPlayerSkin": [
+        42,
+        42
+      ],
+      "triangles": 4204,
+      "maxVertsPerPrimitive": 750,
+      "materials": 6,
+      "rawClips": 50,
+      "uniqueTracks": 212,
+      "consolidationDiff": 0
+    }
+  }
+}

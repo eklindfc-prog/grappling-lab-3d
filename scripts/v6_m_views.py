@@ -3,7 +3,8 @@ from pathlib import Path
 from mathutils import Vector
 out=Path(sys.argv[-1])
 cameras={}
-for tag in ("j10","m6","m7","m8","m9"):
+tags=("m10","m11","m12","m13") if "--surface" in sys.argv else ("m6","m7","m8","m9")
+for tag in ("j10",*tags):
     path=Path('v6/exp_j10/j10.blend').resolve() if tag=='j10' else out/tag/(tag+'.blend')
     bpy.ops.wm.open_mainfile(filepath=str(path),use_scripts=False)
     for l,f in ((4607,3),(4626,19),(4679,13)):

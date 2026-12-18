@@ -1,7 +1,9 @@
-param([string]$work)
+param([string]$work,[switch]$Surface)
 Add-Type -AssemblyName System.Drawing
 $font=[Drawing.Font]::new('Arial',15)
 $tags='j10','m6','m7','m8','m9'
+if($Surface){$tags='j10','m10','m11','m12','m13'}
+$folder="exp_"+$tags[-1]
 $frames=@{4607=3;4626=19;4679=13}
 foreach($clip in 4607,4626,4679){
  foreach($kind in 'correct','mobile'){
@@ -23,7 +25,7 @@ foreach($clip in 4607,4626,4679){
    }
    $x+=$w
   }
-  $canvas.Save("$PWD\v6\exp_m9\$kind-$clip.png",[Drawing.Imaging.ImageFormat]::Png)
+  $canvas.Save("$PWD\v6\$folder\$kind-$clip.png",[Drawing.Imaging.ImageFormat]::Png)
   $canvas.GetThumbnailImage(600,[int](600*$canvas.Height/$canvas.Width),$null,[IntPtr]::Zero).Save("$work\preview-$kind-$clip.png")
   $g.Dispose();$canvas.Dispose()
  }

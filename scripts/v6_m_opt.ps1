@@ -1,14 +1,15 @@
-param([string]$work)
+param([string]$work,[switch]$Surface)
 $ErrorActionPreference='Stop'
 $rev=(Resolve-Path ../stage4-skinned-review).Path
 $src=(Resolve-Path ../technical-ready-v3/source-frames.json).Path
-foreach($tag in 'm6','m7','m8','m9'){
+$tags=if($Surface){'m10','m11','m12','m13'}else{'m6','m7','m8','m9'}
+foreach($tag in $tags){
  $x="$work\$tag"
  $target="v6/exp_$tag"
  $opt="$x/opt"
  New-Item -ItemType Directory "$opt/glb" | Out-Null
  Copy-Item "$x/runtime-reference.json" $opt
- if($tag -eq 'm6'){
+ if($Surface -or $tag -eq 'm6'){
     node "$rev/stage4_runtime_native_480hz_volume_audit.mjs" $x
  }
  Copy-Item "$x/glb/*.json" $target

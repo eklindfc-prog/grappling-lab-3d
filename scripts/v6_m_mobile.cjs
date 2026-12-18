@@ -26,7 +26,7 @@ const views=['both','P1','P2','head','hand','foot']
  await page.addScriptTag({content:bundle})
  for(const [clip,frame,total] of [[4626,19,37],[4607,3,19],[4679,13,13]]){
    const cameras=views.map(v=>JSON.parse(fs.readFileSync(path.join(work,clip+'-'+v+'.json'))))
-   for(const tag of ['j10','m6','m7','m8','m9']){
+   for(const tag of (process.argv.includes('--surface')?['j10','m10','m11','m12','m13']:['j10','m6','m7','m8','m9'])){
      const dir=tag==='j10'?'v6/exp_j10/glb':path.join(work,tag,'opt','glb')
      const url='/'+tag+'-'+clip+'.glb'
      files[url]=path.join(dir,fs.readdirSync(dir).find(x=>x.includes('_'+clip+'_')&&x.endsWith('.glb')))
