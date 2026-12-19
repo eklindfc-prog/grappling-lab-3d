@@ -24,7 +24,7 @@ for line,slug,kfs in base.PILOT_CLIPS:
 bpy.ops.wm.open_mainfile(filepath=str(candidate),load_ui=False)
 tag=folder.name
 report=json.loads(Path('v6/exp_'+tag+'/trial.json').read_text())
-assert report['tag']==tag and tag in tuple('m'+str(i) for i in range(10,18))
+assert report['tag']==tag and tag in tuple('m'+str(i) for i in range(10,22))
 out={}
 canonical={}
 def edge_set(es):return {tuple(sorted(e)) for e in es}
@@ -55,6 +55,15 @@ def verify(p,rest,edges,old,oe):
     expected.add((i-3,i) if j==3 else (i,i+1))
     expected.add((i-n,i) if n<=4 else (i-4,i))
     if n>4:expected.add((ids[j],i))
+ if p==2 and 'rings' in report:
+  index=parent_count
+  for inner,outer in report['rings']:
+   first=index
+   for a,b in zip(inner,outer,strict=True):
+    expected.remove(tuple(sorted((a,b))))
+    expected.add((index,index+1 if index+1<first+len(inner) else first) if index+1<first+len(inner) else (first,index))
+    index+=1
+  assert index==len(rest)
  assert actual==expected,(len(actual),len(expected),list(actual^expected)[:10])
  if p not in canonical:canonical[p]=(rest,actual)
  assert canonical[p]==(rest,actual)

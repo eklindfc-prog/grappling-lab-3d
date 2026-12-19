@@ -1,0 +1,47 @@
+{
+  "frames": 1059,
+  "vertices": 2396517,
+  "duplicateInstances": 456,
+  "maxBlenderErrorM": 8.667818765154156e-7,
+  "maxSeamM": 0,
+  "maxRestMorphM": 0.021800207702902922,
+  "maxWorldMorphM": 0.021797532187085338,
+  "maxTargetM": 0.021800055611886315,
+  "originalViolations": 570,
+  "conditionedViolations": 559,
+  "diagonalRange": [
+    0.005798688941677735,
+    2.715597085561532
+  ],
+  "edgeRange": [
+    0.03427901759213635,
+    4.189602310131977
+  ],
+  "originalRange": [
+    0.03427901759213635,
+    4.189602310131977
+  ],
+  "maxRestDriftM": 0.02170368561072134,
+  "bytes": 2195524,
+  "volumeRange": [
+    0.715318285105666,
+    0.8169674859160532
+  ],
+  "volumeViolations": 0,
+  "nativeApiMaxM": 0,
+  "midframeOriginalViolations": 8168,
+  "midframeConditionedViolations": 8029,
+  "midframeWorst": {
+    "line": "4607",
+    "pid": "2",
+    "time": 0.06875,
+    "edge": [
+      144,
+      155
+    ],
+    "ratio": 0.0365273446999129,
+    "severity": 4.927815078779301
+  },
+  "maxBranchM": 1.1941364658982655e-7,
+  "status": "NEEDS_CHANGES"
+}

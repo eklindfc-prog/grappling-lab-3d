@@ -1,9 +1,10 @@
-param([string]$work,[switch]$Surface,[switch]$Patches)
+param([string]$work,[switch]$Surface,[switch]$Patches,[switch]$Shoulders)
 Add-Type -AssemblyName System.Drawing
 $font=[Drawing.Font]::new('Arial',15)
 $tags='j10','m6','m7','m8','m9'
 if($Surface){$tags='j10','m10','m11','m12','m13'}
 if($Patches){$tags='j10','m14','m15','m16','m17'}
+if($Shoulders){$tags='j10','m18','m19','m20','m21'}
 $folder="exp_"+$tags[-1]
 $frames=@{4607=3;4626=19;4679=13}
 foreach($clip in 4607,4626,4679){

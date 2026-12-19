@@ -5,6 +5,7 @@ out=Path(sys.argv[-1])
 cameras={}
 tags=("m10","m11","m12","m13") if "--surface" in sys.argv else ("m6","m7","m8","m9")
 if "--patches" in sys.argv: tags=("m14","m15","m16","m17")
+if "--shoulders" in sys.argv: tags=("m18","m19","m20","m21")
 for tag in ("j10",*tags):
     path=Path('v6/exp_j10/j10.blend').resolve() if tag=='j10' else out/tag/(tag+'.blend')
     bpy.ops.wm.open_mainfile(filepath=str(path),use_scripts=False)

@@ -1,0 +1,43 @@
+{
+  "optimization": {
+    "input_path": "C:\\Users\\Linus\\AppData\\Local\\Temp\\gl-shoulder-7b6b10b\\m18\\glb\\skinned_pilot_4607_back_to_pre_web.glb",
+    "output_path": "C:\\Users\\Linus\\AppData\\Local\\Temp\\gl-shoulder-7b6b10b\\m18/opt/glb/skinned_pilot_4607_back_to_pre_web.glb",
+    "bytes_before": 711240,
+    "bytes_after": 545588,
+    "bytes_saved": 165652,
+    "size_reduction_pct": 23.29,
+    "accessors_before": 501,
+    "accessors_after": 405,
+    "buffer_views_before": 625,
+    "buffer_views_after": 555,
+    "channels_removed_equal": 92,
+    "channels_removed_written_to_trs": 0,
+    "channels_removed_total": 92,
+    "morph_targets_removed": 0,
+    "morph_targets_removed_per_mesh": {},
+    "dense_normal_targets_converted": 30,
+    "morph_normal_deltas_dropped": 9281,
+    "morph_normal_targets_omitted_all_small": 4,
+    "seam_vertices_welded_per_athlete": {
+      "SK_L4607_P1_Mesh": 152,
+      "SK_L4607_P2_Mesh": 152
+    }
+  },
+  "verification": {
+    "parsed_ok": true,
+    "key_times_tested": 19,
+    "max_local_translation_diff": 7.289548875633045e-07,
+    "max_local_rotation_diff": 2.317819123042776e-07,
+    "max_local_scale_diff": 5.960464477539062e-07,
+    "max_local_trs_diff": 7.289548875633045e-07,
+    "max_skinned_vertex_pos_diff_m": 9.115469521154086e-07,
+    "sa_nodes_before": 48,
+    "sa_nodes_after": 48,
+    "sa_clips_before": 46,
+    "sa_clips_after": 46,
+    "sa_counts_unchanged": true,
+    "extensions_preserved": true,
+    "all_buffer_views_4byte_aligned": true,
+    "passed": true
+  }
+}

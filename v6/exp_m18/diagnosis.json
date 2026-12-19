@@ -1,0 +1,32 @@
+{
+  "degrees": {
+    "SK_L4626_P2_spine_03": 14.360580305431236,
+    "SK_L4626_P2_neck": 178.74818159825475,
+    "SK_L4626_P2_clavicle_L": 172.2894590964423,
+    "SK_L4626_P2_shoulder_bi_L": 115.02350018927625,
+    "SK_L4626_P2_upper_arm_L": 102.75230719435048,
+    "SK_L4626_P2_clavicle_R": 173.93542540338865,
+    "SK_L4626_P2_shoulder_bi_R": 94.05620596573861,
+    "SK_L4626_P2_upper_arm_R": 75.215914612013
+  },
+  "skin_only": {
+    "min_ratio": 0.09088772663077875,
+    "below_quarter": 7,
+    "triangles": 218
+  },
+  "full": {
+    "min_ratio": 0.07277893865213104,
+    "below_quarter": 5,
+    "triangles": 218
+  },
+  "dominant_only": {
+    "min_ratio": 0.32440989192335684,
+    "below_quarter": 0,
+    "triangles": 218
+  },
+  "spine_neck_control": {
+    "min_ratio": 0.15126930254958562,
+    "below_quarter": 3,
+    "triangles": 218
+  }
+}

@@ -1,4 +1,4 @@
-param([string]$work,[switch]$Surface,[ValidatePattern("^m1[4-7]$")][string]$Only)
+param([string]$work,[switch]$Surface,[ValidatePattern("^m(1[4-9]|2[01])$")][string]$Only)
 $ErrorActionPreference='Stop'
 $rev=(Resolve-Path ../stage4-skinned-review).Path
 $src=(Resolve-Path ../technical-ready-v3/source-frames.json).Path
